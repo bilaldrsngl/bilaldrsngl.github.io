@@ -20,6 +20,9 @@ const strings = {
     intro: 'Atatürk Üniversitesi’nde Bilgisayar Mühendisliği öğrencisiyim. C#, C++ ve Unity ile oyun geliştirmeye ilerliyorum.',
     play: 'Oyna', seeProjects: 'Projelere bak', left: 'Sola yürü', right: 'Sağa yürü', jump: 'Zıpla',
     projects: 'Projeler', level1: 'Bölüm 1', level2: 'Bölüm 2', complete: 'Tamamlandı', look: 'İçine bak',
+    current: 'Şu anki bölüm', building: 'Geliştiriliyor', memoCourse: 'Kendi mobil uygulamam, önce Android',
+    memoText: 'Fotoğraf ve videolarını dönen bir 3D dünyaya yerleştiren uygulama. Anılarını şehir şehir sakla, arkadaşlarınla ortak dünyalar kur ve her birini kimin göreceğini seç. Yalnızca şehir saklanır, tam konum asla.',
+    memoAlt1: 'MemoSphere ana ekranı: 3D dünyada fotoğraflar', memoAlt2: 'MemoSphere keşfet ekranı, şehirlere göre anılar', memoAlt3: 'MemoSphere profil ekranı',
     bebiAlt: 'BeBi etkinlik listesi ve bilet kartları', bebiCourse: 'Web Programlama dersi projesi',
     bebiText: 'Etkinlik biletleri için uçtan uca bir web uygulaması: arama, bilet alma ve kategori analizli yönetim paneli. Hazırlanmış sorgular ve şifre özetleme ile güvenli.',
     cineAlt: 'CineGalaxy vizyondaki filmler sayfası', cineCourse: 'Veritabanı Yönetim Sistemleri dersi projesi',
@@ -520,6 +523,13 @@ $('#lang').addEventListener('click', () => {
 /* ---------- Project and certificate viewer ---------- */
 
 const galleries = {
+  memosphere: {
+    title: { en: 'MemoSphere', tr: 'MemoSphere' }, folder: 'images/memosphere', count: 4, size: [810, 1710],
+    points: {
+      en: ['Photos pop up over their cities while the globe spins; tap a city to open its memories.', 'The nearest city is found on the phone. Location and device details are removed before anything is uploaded.', 'Shared worlds have owners, admins and members, and people join by invitation.', 'Likes, comments, follows, blocking and reporting are built in, in Turkish and English.', 'Built with Flutter, Riverpod and Firebase. Automated tests cover the app and the database security rules.', 'Still in development and not in the store yet. The screens show sample data.'],
+      tr: ['Dünya dönerken fotoğraflar şehirlerinin üstünde açılır, şehre dokununca oradaki anılar gelir.', 'En yakın şehir telefonda bulunur. Konum ve cihaz bilgileri yüklemeden önce silinir.', 'Ortak dünyalarda sahip, yönetici ve üye rolleri vardır, katılım davetle olur.', 'Beğeni, yorum, takip, engelleme ve şikâyet hazır. Türkçe ve İngilizce çalışır.', 'Flutter, Riverpod ve Firebase ile yazıldı. Otomatik testler uygulamayı ve veritabanı güvenlik kurallarını denetler.', 'Hâlâ geliştiriliyor, henüz mağazada değil. Ekranlarda örnek veri var.']
+    }
+  },
   bebi: {
     title: { en: 'BeBi', tr: 'BeBi' }, folder: 'images/bebi', count: 8, size: [1600, 790],
     points: {
