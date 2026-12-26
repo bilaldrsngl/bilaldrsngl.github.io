@@ -96,8 +96,8 @@
 /* Custom Styles */
 
 :root {
-    --mouse-x: 0px;
-    --mouse-y: 0px;
+    --mouse-x: -1000px;
+    --mouse-y: -1000px;
 }
 
 /* Interactive Background Canvas */
@@ -117,7 +117,8 @@
 }
 
 /* Ensure content is above canvas */
-body > *:not(#interactive-bg):not(#mouse-trail) {
+body > section,
+body > footer {
     position: relative;
     z-index: 1;
 }
@@ -158,8 +159,7 @@ html:not(.dark) .bg-white {
     color: #111827 !important;
 }
 
-html:not(.dark) section,
-html:not(.dark) [class*="bg-gradient"] {
+html:not(.dark) section {
     background: transparent !important;
     background-image: none !important;
 }
@@ -213,8 +213,7 @@ html.dark .bg-white {
 }
 
 /* Sections and Gradients */
-html.dark section,
-html.dark [class*="bg-gradient"] {
+html.dark section {
     background: #000000 !important;
     background-image: linear-gradient(to bottom right, #000000, #030712, #000000) !important;
 }
@@ -305,27 +304,6 @@ html.dark a:hover.text-primary-600 { color: #38bdf8 !important; }
         opacity: 1;
         transform: translateY(0);
     }
-}
-
-/* Ensure profile image is visible */
-.profile-photo {
-    display: block !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-}
-
-#profile-initial {
-    display: none !important;
-}
-
-#profile-image[src=""],
-#profile-image:not([src]) {
-    display: none !important;
-}
-
-#profile-image[src=""] ~ #profile-initial,
-#profile-image:not([src]) ~ #profile-initial {
-    display: flex !important;
 }
 
 /* Navigation Bar Styling */
@@ -703,6 +681,13 @@ html.dark a:hover.text-primary-600 { color: #38bdf8 !important; }
 section {
     position: relative;
     z-index: 1;
+    /* The slide-in animations must not widen the page */
+    overflow-x: clip;
+}
+
+/* Keep section titles clear of the fixed navigation bar */
+section:not(#home) {
+    scroll-margin-top: 24px;
 }
 
 /* Section Animation Keyframes */
@@ -995,6 +980,18 @@ html:not(.dark) .gradient-card p,
 html:not(.dark) .about-card p {
     color: #1f2937 !important;
     font-weight: 500;
+}
+
+/* White text and icons on the blue gradient buttons, icons and headers */
+.gradient-card .preview-btn,
+.gradient-card .preview-btn *,
+.gradient-card .project-link,
+.gradient-card .project-link *,
+.gradient-card .certificate-preview-btn,
+.gradient-card .certificate-preview-btn *,
+.gradient-card .icon-wrapper i,
+.gradient-card .project-header i {
+    color: #ffffff !important;
 }
 
 /* Button Text Visibility - Ensure text is always visible */
@@ -1857,6 +1854,8 @@ html:not(.dark) .blob {
 }
 
 .carousel-dot {
+    min-width: 0;
+    min-height: 0;
     width: 8px;
     height: 8px;
     border-radius: 50%;
@@ -1898,9 +1897,20 @@ html:not(.dark) .blob {
     min-height: 44px;
 }
 
-.carousel-prev:hover,
-.carousel-next:hover {
-    background: rgba(255, 255, 255, 0.4);
+/* Dark enough to be seen on light screenshots too */
+.project-header .carousel-prev,
+.project-header .carousel-next {
+    background: rgba(0, 0, 0, 0.45);
+}
+
+.project-header .carousel-dot,
+.modal-carousel-dot {
+    box-shadow: 0 0 3px rgba(0, 0, 0, 0.6);
+}
+
+.project-header .carousel-prev:hover,
+.project-header .carousel-next:hover {
+    background: rgba(0, 0, 0, 0.65);
     transform: translateY(-50%) scale(1.1);
 }
 
@@ -1922,8 +1932,6 @@ html:not(.dark) .blob {
     .carousel-dot {
         width: 8px;
         height: 8px;
-        min-width: 24px;
-        min-height: 24px;
     }
     
     .carousel-dot.active {
@@ -2011,8 +2019,8 @@ html:not(.dark) .blob {
     -webkit-tap-highlight-color: transparent;
     user-select: none;
     pointer-events: auto;
-    min-width: 24px;
-    min-height: 24px;
+    min-width: 0;
+    min-height: 0;
 }
 
 .modal-carousel-dot:hover {
@@ -2172,8 +2180,8 @@ html:not(.dark) .blob {
     -webkit-tap-highlight-color: transparent;
     user-select: none;
     pointer-events: auto;
-    min-width: 24px;
-    min-height: 24px;
+    min-width: 0;
+    min-height: 0;
 }
 
 .modal-carousel-dot:hover {
@@ -2282,7 +2290,7 @@ html:not(.dark) .blob {
 
 /* Blur background when welcome screen is active */
 body.welcome-active #interactive-bg,
-body.welcome-active main,
+body.welcome-active section,
 body.welcome-active nav {
     filter: blur(15px);
     transition: filter 0.5s ease;
@@ -2338,14 +2346,30 @@ button[type="submit"],
     
     #navbar .container > div {
         flex-wrap: nowrap;
-        gap: 8px;
+        gap: 4px;
+    }
+    
+    #navbar .container {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+    
+    #navbar .scrollbar-hide {
+        gap: 0;
+        margin-right: 0;
+    }
+    
+    /* Keep the photo below the fixed navigation bar */
+    #home {
+        padding-top: 112px;
+        padding-bottom: 32px;
     }
     
     /* Navigation buttons - smaller on mobile */
     #navbar .nav-link {
         min-width: 44px;
         min-height: 44px;
-        padding: 8px 12px !important;
+        padding: 8px 4px !important;
         font-size: 12px;
         touch-action: manipulation;
         -webkit-tap-highlight-color: transparent;

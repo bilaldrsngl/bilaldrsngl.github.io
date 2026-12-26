@@ -2,17 +2,34 @@
 <html lang="en" class="">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Portfolio and CV - Computer Engineering Student">
     <title>Bilal - Computer Engineering Student</title>
     
-    <!-- Tailwind CSS CDN with Dark Mode Config -->
+    <!-- Apply the saved theme before the page is drawn -->
+    <script>
+        try {
+            if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+        } catch (e) {}
+    </script>
+
+    <!-- Tailwind CSS CDN (the config must come after the CDN script) -->
+    <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0f9ff', 100: '#e0f2fe', 200: '#bae6fd', 300: '#7dd3fc', 400: '#38bdf8',
+                            500: '#0ea5e9', 600: '#0284c7', 700: '#0369a1', 800: '#075985', 900: '#0c4a6e'
+                        }
+                    }
+                }
+            }
         }
     </script>
-    <script src="https://cdn.tailwindcss.com"></script>
     
     <!-- Font Awesome CDN -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -36,7 +53,7 @@
     <div id="scroll-progress" class="fixed top-0 left-0 h-1 bg-primary-600 dark:bg-primary-400 z-[9999] transition-width duration-150"></div>
     
     <!-- Back to Top Button -->
-    <button id="back-to-top" class="fixed bottom-8 right-8 bg-primary-600 dark:bg-primary-400 text-white p-4 rounded-full shadow-lg hover:bg-primary-700 dark:hover:bg-primary-500 transition-all duration-300 opacity-0 pointer-events-none z-[9999] transform hover:scale-110">
+    <button id="back-to-top" class="fixed bottom-8 right-8 bg-primary-600 dark:bg-primary-400 text-white p-4 rounded-full shadow-lg hover:bg-primary-700 dark:hover:bg-primary-500 transition-all duration-300 opacity-0 pointer-events-none z-[9999] transform hover:scale-110" aria-label="Back to top">
         <i class="fas fa-arrow-up text-xl"></i>
     </button>
     
@@ -223,7 +240,7 @@
                                     <p class="text-gray-900 dark:text-gray-300 font-bold text-lg">Turkish</p>
                                     <span class="px-3 py-1 bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-300 rounded-full text-xs font-semibold">Native</span>
                                 </div>
-                                <p class="text-sm text-gray-700 dark:text-gray-400 font-medium">Ana Dil (Native Language)</p>
+                                <p class="text-sm text-gray-700 dark:text-gray-400 font-medium">Native Language</p>
                             </div>
                             <div class="p-4 bg-gradient-to-r from-primary-50 to-transparent dark:from-primary-900/30 dark:to-transparent rounded-lg border-l-4 border-primary-500 dark:border-primary-400 shadow-sm">
                                 <div class="flex items-center justify-between mb-2">
@@ -256,7 +273,7 @@
                         <i class="fas fa-eye view-cv-icon" style="color: #ffffff !important;"></i> 
                         <span class="view-cv-text font-bold" style="color: #ffffff !important;">View CV</span>
                     </button>
-                    <a href="cv/CV.pdf" target="_blank" class="view-cv-btn px-6 py-3 bg-primary-600 dark:bg-primary-500 rounded-lg font-semibold hover:bg-primary-700 dark:hover:bg-primary-600 transition-colors flex items-center gap-2 shadow-lg">
+                    <a href="cv/CV.pdf" target="_blank" rel="noopener noreferrer" class="view-cv-btn px-6 py-3 bg-primary-600 dark:bg-primary-500 rounded-lg font-semibold hover:bg-primary-700 dark:hover:bg-primary-600 transition-colors flex items-center gap-2 shadow-lg">
                         <i class="fas fa-external-link-alt view-cv-icon" style="color: #ffffff !important;"></i> 
                         <span class="view-cv-text font-bold" style="color: #ffffff !important;">Open in New Tab</span>
                     </a>
@@ -278,7 +295,7 @@
                             <span class="font-semibold text-gray-900 dark:text-white">CV.pdf</span>
                         </div>
                         <div class="flex items-center gap-4">
-                            <a href="cv/CV.pdf" target="_blank" class="text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors" title="Open in new tab">
+                            <a href="cv/CV.pdf" target="_blank" rel="noopener noreferrer" class="text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors" title="Open in new tab">
                                 <i class="fas fa-external-link-alt"></i>
                             </a>
                             <button onclick="toggleCVPreview()" class="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors" title="Close">
@@ -298,7 +315,7 @@
                             <div class="text-center text-gray-600 dark:text-gray-400 py-8 px-4">
                                 <p class="mb-4">Your browser doesn't support PDF viewing.</p>
                                 <div class="flex flex-wrap justify-center gap-3">
-                                    <a href="cv/CV.pdf" target="_blank" class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors">
+                                    <a href="cv/CV.pdf" target="_blank" rel="noopener noreferrer" class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors">
                                         <i class="fas fa-external-link-alt"></i> Open in New Tab
                                     </a>
                                     <a href="cv/CV.pdf" download class="px-4 py-2 bg-white dark:bg-gray-800 dark:text-white text-primary-600 border-2 border-primary-600 rounded-lg hover:bg-primary-50 dark:hover:bg-gray-700 transition-colors">
@@ -430,7 +447,7 @@
     <!-- Footer -->
     <footer class="bg-gray-900 dark:bg-black text-gray-400 py-8">
         <div class="container mx-auto px-4 text-center">
-            <p>&copy; 2024 Bilal. All rights reserved.</p>
+            <p>&copy; <span id="current-year">2026</span> Bilal. All rights reserved.</p>
         </div>
     </footer>
 
