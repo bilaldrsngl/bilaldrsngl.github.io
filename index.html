@@ -17,7 +17,7 @@
 <script>
 try { if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('night'); } catch (e) {}
 </script>
-<link rel="stylesheet" href="styles.css?v=4">
+<link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
 <a class="skip" href="#projects" data-i18n="skip">Skip to projects</a>
@@ -107,12 +107,12 @@ try { if (localStorage.getItem('theme') === 'dark') document.documentElement.cla
     </div>
     <article class="level wide">
       <p class="tag"><span data-i18n="level3">Level 3</span><span data-i18n="playable">Playable here</span></p>
-      <img src="images/snakee/1.webp" width="1280" height="960" alt="Blue 3D snake chasing red food on a green floor" data-i18n-alt="snakeAlt">
+      <img src="images/snakee/1.webp" width="1280" height="960" alt="Blue 3D snake chasing red apples on a floating green island" data-i18n-alt="snakeAlt">
       <div class="body">
         <h3>SNAKEE</h3>
         <p class="course" data-i18n="snakeCourse">My 3D snake game, made with Unity</p>
-        <p data-i18n="snakeText">Steer the snake, eat the red food and watch the body grow. Each part follows the path the head has taken. This is a browser version of the Unity scene, with the same speed and steering.</p>
-        <p class="tech">Unity / C#</p>
+        <p data-i18n="snakeText">Eat apples, grow, squash beetles with a dash and travel across four floating islands: meadow, desert, snow and a glowing night garden. This is the extended browser edition of my Unity game.</p>
+        <p class="tech">Unity / C# / JavaScript / three.js</p>
         <div class="row">
           <button type="button" class="btn gold" id="snake-open" data-i18n="snakePlay">Play SNAKEE</button>
           <a class="btn" href="https://github.com/bilaldrsngl/snakee" target="_blank" rel="noopener" data-i18n="code">See the code</a>
@@ -200,20 +200,8 @@ try { if (localStorage.getItem('theme') === 'dark') document.documentElement.cla
   <ul id="points"></ul>
 </dialog>
 
-<dialog id="snake" aria-labelledby="snake-title">
-  <div class="viewer-head">
-    <h2 id="snake-title">SNAKEE</h2>
-    <button type="button" class="square" id="snake-close" data-i18n-label="close" aria-label="Close"><svg viewBox="0 0 7 7" aria-hidden="true"><path d="M0 0h2v1h1v1h1V1h1V0h2v2H6v1H5v1h1v1h1v2H5V6H4V5H3v1H2v1H0V5h1V4h1V3H1V2H0z"/></svg></button>
-  </div>
-  <canvas id="snake-game" tabindex="-1" role="img" data-i18n-label="snakeLabel" aria-label="3D snake game. The left and right arrow keys steer the snake towards the red food."></canvas>
-  <div class="viewer-nav">
-    <button type="button" class="square" data-steer="left" data-i18n-label="steerLeft" aria-label="Steer left"><svg viewBox="0 0 7 7" aria-hidden="true"><path d="M4 0h1v7H4V6H3V5H2V4H1V3h1V2h1V1h1z"/></svg></button>
-    <p id="snake-status" role="status"></p>
-    <button type="button" class="square" data-steer="right" data-i18n-label="steerRight" aria-label="Steer right"><svg viewBox="0 0 7 7" aria-hidden="true"><path d="M2 0h1v1h1v1h1v1h1v1H5v1H4v1H3v1H2z"/></svg></button>
-  </div>
-  <button type="button" class="btn gold" id="snake-again" data-i18n="restart">Start over</button>
-</dialog>
+<dialog id="snake" aria-label="SNAKEE"></dialog>
 
-<script src="script.js?v=4"></script>
+<script src="script.js?v=5"></script>
 </body>
 </html>

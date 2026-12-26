@@ -1,0 +1,314 @@
+/* The window around SNAKEE: menu, score, sounds and controls. */
+import { createGame } from './game.js?v=5';
+import { SKINS } from './models.js';
+
+const TEXT = {
+  en: {
+    play: 'Play', again: 'Play again', resume: 'Continue', menu: 'Menu', pause: 'Pause', sound: 'Sound', close: 'Close',
+    paused: 'Paused', over: 'Game over', record: 'New record!', best: 'Best', score: 'Score', dash: 'Dash', bonus: 'bonus',
+    tag: 'Eat apples, grow, reach the next island',
+    howKeys: 'Arrow keys or WASD choose the direction. Hold Space to dash.', howTouch: 'Drag anywhere to choose the direction. Hold the dash button to speed up.',
+    howBugs: 'Beetles hurt, but a dash squashes them.', skin: 'Snake', locked: (n) => `Opens at ${n} points`,
+    meadow: 'Meadow', desert: 'Desert', snow: 'Snow', night: 'Night garden',
+    magnet: 'Magnet', shield: 'Shield', star: 'Double score', heart: 'Extra heart',
+    apples: 'Apples', bugs: 'Beetles', combo: 'Best combo', island: 'Island', opened: 'New snake opened!',
+    skins: { sky: 'Sky', coral: 'Coral', tiger: 'Tiger', galaxy: 'Galaxy' }
+  },
+  tr: {
+    play: 'Oyna', again: 'Tekrar oyna', resume: 'Devam et', menu: 'Menü', pause: 'Duraklat', sound: 'Ses', close: 'Kapat',
+    paused: 'Duraklatıldı', over: 'Oyun bitti', record: 'Yeni rekor!', best: 'Rekor', score: 'Skor', dash: 'Hızlan', bonus: 'bonus',
+    tag: 'Elmaları ye, uza, sonraki adaya geç',
+    howKeys: 'Ok tuşları veya WASD yönü seçer. Boşluğa basılı tutunca hızlanırsın.', howTouch: 'Yön için ekranda parmağını sürükle. Hızlan düğmesine basılı tutunca atağa geçersin.',
+    howBugs: 'Böcekler can yakar, ama hızlanırken onları ezersin.', skin: 'Yılan', locked: (n) => `${n} puanda açılır`,
+    meadow: 'Çayır', desert: 'Çöl', snow: 'Kar', night: 'Gece bahçesi',
+    magnet: 'Mıknatıs', shield: 'Kalkan', star: 'Çift puan', heart: 'Ek can',
+    apples: 'Elma', bugs: 'Böcek', combo: 'En iyi seri', island: 'Ada', opened: 'Yeni yılan açıldı!',
+    skins: { sky: 'Gök', coral: 'Mercan', tiger: 'Kaplan', galaxy: 'Galaksi' }
+  }
+};
+
+const HEART = '<svg viewBox="0 0 9 8" aria-hidden="true"><path d="M1 0h2v1h1v1h1V1h1V0h2v1h1v3H8v1H7v1H6v1H5v1H4V7H3V6H2V5H1V4H0V1h1z"/></svg>';
+const icon = (path) => `<svg viewBox="0 0 7 7" aria-hidden="true"><path d="${path}"/></svg>`;
+const PAUSE = icon('M1 0h2v7H1zM4 0h2v7H4z');
+const CLOSE = icon('M0 0h2v1h1v1h1V1h1V0h2v2H6v1H5v1h1v1h1v2H5V6H4V5H3v1H2v1H0V5h1V4h1V3H1V2H0z');
+const SOUND = icon('M0 2h1v3H0zM1 2h1v3H1zM2 1h1v5H2zM3 0h1v7H3zM5 2h1v3H5z');
+const MUTED = icon('M0 2h1v3H0zM1 2h1v3H1zM2 1h1v5H2zM3 0h1v7H3zM5 2h1v1H5zM6 3h1v1H6zM5 4h1v1H5z');
+
+// One bar of a small tune per world: bass on the beat, melody between.
+const TUNES = {
+  meadow: [262, 330, 392, 330, 440, 392, 330, 294, 262, 330, 392, 523, 440, 392, 330, 392],
+  desert: [294, 311, 370, 392, 370, 311, 294, 220, 294, 370, 440, 466, 440, 370, 311, 294],
+  snow: [523, 392, 330, 392, 494, 392, 330, 294, 440, 349, 294, 349, 392, 494, 587, 494],
+  night: [220, 262, 330, 415, 330, 262, 220, 165, 175, 220, 262, 349, 262, 220, 196, 247]
+};
+
+export function openSnakee(dialog, site) {
+  const text = (key) => TEXT[site.lang()][key];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  dialog.innerHTML = `
+    <canvas id="snake-game" role="img" tabindex="-1" aria-label="SNAKEE"></canvas>
+    <div class="s-hud">
+      <div class="s-left"><p class="s-score"></p><p class="s-best"></p><p class="s-powers"></p></div>
+      <div class="s-mid"><p class="s-world"></p><p class="s-apples"></p></div>
+      <div class="s-right"><p class="s-hearts"></p></div>
+    </div>
+    <p class="s-combo" hidden></p>
+    <div class="s-pops" aria-hidden="true"></div>
+    <i class="s-guide" hidden></i>
+    <div class="s-tools">
+      <button type="button" class="square" data-do="pause">${PAUSE}</button>
+      <button type="button" class="square" data-do="sound"></button>
+      <button type="button" class="square" data-do="close">${CLOSE}</button>
+    </div>
+    <div class="s-energy"><i></i><button type="button" data-do="dash"></button></div>
+    <div class="s-stick" hidden><i></i></div>
+    <div class="s-wipe"></div>
+    <div class="s-banner" role="status"></div>
+    <div class="s-panel"></div>`;
+  const $ = (selector) => dialog.querySelector(selector);
+  const canvas = $('canvas'), panel = $('.s-panel'), stick = $('.s-stick'), combo = $('.s-combo'), arrow = $('.s-guide');
+  let record = Number(site.recall('snakee-best')) || 0;
+  let skin = SKINS.find((s) => s.id === site.recall('snakee-skin') && s.from <= record) || SKINS[0];
+  const touch = matchMedia('(pointer: coarse)');
+
+  /* ---------- What the game tells the page ---------- */
+
+  const shown = {};
+  function write(selector, value) {
+    if (shown[selector] !== value) { shown[selector] = value; $(selector).innerHTML = value; }
+  }
+  function banner(title, line) {
+    const box = $('.s-banner');
+    box.innerHTML = `<b>${title}</b>${line ? `<span>${line}</span>` : ''}`;
+    box.classList.remove('show');
+    void box.offsetWidth; // restart the animation
+    box.classList.add('show');
+  }
+  const events = {
+    name: ({ type }) => text(type),
+    frame(state) {
+      music(state);
+      if (state.mode === 'idle') return;
+      write('.s-score', String(state.score));
+      write('.s-best', `${text('best')} ${Math.max(record, state.score)}`);
+      write('.s-hearts', [0, 1, 2].map((i) => `<span class="${i < state.hearts ? 'on' : ''}">${HEART}</span>`).join(''));
+      write('.s-world', `${state.level + 1}. ${text(state.themeId)}`);
+      write('.s-apples', Array.from({ length: state.goal }, (_, i) => `<i class="${i < state.eaten ? 'on' : ''}"></i>`).join(''));
+      write('.s-powers', [state.shield ? 'shield' : '', state.magnet > 0 ? 'magnet' : '', state.star > 0 ? 'star' : ''].filter(Boolean)
+        .map((type) => `<span class="${type}">${text(type)}${state[type] === true ? '' : ` ${Math.ceil(state[type])}`}</span>`).join(''));
+      combo.hidden = state.combo < 2;
+      if (state.combo > 1) {
+        write('.s-combo', `<b>x${state.combo}</b><i></i>`);
+        combo.lastElementChild.style.width = `${state.comboLeft / 4.5 * 100}%`;
+      }
+      arrow.hidden = !state.guide;
+      if (state.guide) {
+        arrow.style.left = `${state.guide.x * 100}%`;
+        arrow.style.top = `${state.guide.y * 100}%`;
+        arrow.style.rotate = `${state.guide.angle}rad`;
+      }
+      const energy = $('.s-energy');
+      energy.style.setProperty('--fill', state.energy);
+      energy.classList.toggle('low', state.energy < 0.2);
+    },
+    pop({ text: label, kind, x, y }) {
+      if (game.state.mode !== 'play') return;
+      const item = document.createElement('span');
+      item.className = kind;
+      item.textContent = label;
+      item.style.left = `${x * 100}%`;
+      item.style.top = `${y * 100}%`;
+      item.addEventListener('animationend', () => item.remove());
+      $('.s-pops').append(item);
+    },
+    eat({ combo: n, gold }) { quiet(() => site.beep(gold ? [784, 988, 1319] : [523 * 2 ** (n / 12), 784 * 2 ** (n / 12)], 0.06)); },
+    power() { quiet(() => site.beep([523, 659, 784, 1047], 0.06)); },
+    squash() { quiet(() => site.beep([180, 120, 420], 0.06)); },
+    shieldLost() { quiet(() => site.beep([700, 420], 0.08)); },
+    hurt() { quiet(() => site.beep([220, 165, 110], 0.09)); },
+    clear({ bonus }) {
+      quiet(() => site.beep([523, 659, 784, 1047, 784, 1047], 0.1));
+      if (game.state.mode === 'play') banner(`+${bonus}`, text('bonus'));
+      const wipe = $('.s-wipe');
+      wipe.classList.remove('go');
+      void wipe.offsetWidth;
+      wipe.classList.add('go');
+    },
+    level({ level, theme }) {
+      game.state.themeId = theme;
+      banner(text(theme), `${text('island')} ${level + 1}`);
+    },
+    pause() { showPause(); },
+    over(state) {
+      const before = record, isRecord = state.score > record;
+      if (isRecord) { record = state.score; site.remember('snakee-best', record); }
+      const opened = SKINS.some((s) => s.from > before && s.from <= record);
+      quiet(() => site.beep(isRecord ? [392, 523, 659, 784] : [330, 262, 196], 0.14));
+      release();
+      setTimeout(() => { if (game.state.mode === 'over') showOver(state, isRecord, opened); }, 900);
+    }
+  };
+  const quiet = (sound) => { if (game.state.mode !== 'idle') sound(); };
+  const game = createGame(canvas, { calm, emit: (name, data) => events[name]?.(data) });
+  game.dress(skin.id);
+
+  let nextNote = 0, note = 0;
+  function music(state) {
+    if (state.mode !== 'play' || !site.soundOn()) return;
+    const now = performance.now();
+    if (now < nextNote) return;
+    const tune = TUNES[state.themeId] || TUNES.meadow;
+    if (note % 4 === 0) site.beep([tune[note % 16] / 4], 0.28, 'triangle');
+    if (note % 2 === 0 || note % 8 === 7) site.beep([tune[note % 16]], 0.14, 'sine');
+    note++;
+    nextNote = now + (state.dashing ? 130 : 170);
+  }
+
+  /* ---------- Menus ---------- */
+
+  function show(html) {
+    panel.innerHTML = html;
+    panel.hidden = false;
+    dialog.classList.add('menu');
+    panel.querySelector('.btn.gold')?.focus();
+  }
+  function skins() {
+    return `<div class="s-skins" role="group" aria-label="${text('skin')}">${SKINS.map((s) => {
+      const locked = s.from > record;
+      return `<button type="button" data-skin="${s.id}" aria-pressed="${s === skin}" ${locked ? 'disabled' : ''} style="--a:${s.base};--b:${s.mark};--c:${s.belly}"><i></i><span>${locked ? text('locked')(s.from) : text('skins')[s.id]}</span></button>`;
+    }).join('')}</div>`;
+  }
+  function showMenu() {
+    release();
+    if (game.state.mode !== 'idle') game.demo();
+    dialog.classList.add('idle');
+    show(`<h2 id="snake-title">SNAKEE</h2><p class="s-tag">${text('tag')}</p>
+      <button type="button" class="btn gold" data-do="play">${text('play')}</button>${skins()}
+      <p class="s-how">${text(touch.matches ? 'howTouch' : 'howKeys')} ${text('howBugs')}</p>${record ? `<p class="s-record">${text('best')} ${record}</p>` : ''}`);
+  }
+  function showPause() {
+    release();
+    show(`<h2>${text('paused')}</h2><div class="row"><button type="button" class="btn gold" data-do="resume">${text('resume')}</button>
+      <button type="button" class="btn" data-do="menu">${text('menu')}</button></div><p class="s-how">${text(touch.matches ? 'howTouch' : 'howKeys')} ${text('howBugs')}</p>`);
+  }
+  function showOver(state, isRecord, opened) {
+    show(`<h2>${text(isRecord ? 'record' : 'over')}</h2><p class="s-total">${state.score}</p>
+      <dl><div><dt>${text('apples')}</dt><dd>${state.total}</dd></div><div><dt>${text('bugs')}</dt><dd>${state.squashed}</dd></div>
+      <div><dt>${text('combo')}</dt><dd>x${state.best}</dd></div><div><dt>${text('best')}</dt><dd>${record}</dd></div></dl>
+      ${opened ? `<p class="s-tag">${text('opened')}</p>` : ''}
+      <div class="row"><button type="button" class="btn gold" data-do="play">${text('again')}</button><button type="button" class="btn" data-do="menu">${text('menu')}</button></div>`);
+  }
+  function hide() {
+    panel.hidden = true;
+    dialog.classList.remove('menu', 'idle');
+    canvas.focus();
+  }
+  function soundIcon() {
+    const button = $('[data-do=sound]');
+    button.innerHTML = site.soundOn() ? SOUND : MUTED;
+    button.setAttribute('aria-pressed', site.soundOn());
+  }
+
+  const actions = {
+    play() { hide(); game.play(); },
+    resume() { hide(); game.resume(); },
+    pause() { if (game.state.mode === 'play') game.pause(); else if (game.state.mode === 'pause') actions.resume(); },
+    menu: showMenu,
+    sound() { site.toggleSound(); soundIcon(); },
+    close() { dialog.close(); }
+  };
+  dialog.addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button.dataset.skin) {
+      skin = SKINS.find((s) => s.id === button.dataset.skin);
+      site.remember('snakee-skin', skin.id);
+      game.dress(skin.id);
+      panel.querySelectorAll('[data-skin]').forEach((b) => b.setAttribute('aria-pressed', b === button));
+    }
+    actions[button.dataset.do]?.();
+  });
+
+  /* ---------- Controls ---------- */
+
+  const KEYS = { ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] };
+  const held = new Set();
+  function aimKeys() {
+    game.input.x = game.input.z = 0;
+    for (const code of held) { game.input.x += KEYS[code][0]; game.input.z += KEYS[code][1]; }
+  }
+  function release() {
+    held.clear();
+    finger = null;
+    stick.hidden = true;
+    Object.assign(game.input, { x: 0, z: 0, dash: false });
+  }
+  dialog.addEventListener('keydown', (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.code === 'KeyP' && !event.repeat) { actions.pause(); return; }
+    if (event.code === 'Escape' && game.state.mode === 'play') { event.preventDefault(); game.pause(); return; }
+    if (game.state.mode !== 'play') return;
+    if (KEYS[event.code]) { event.preventDefault(); held.add(event.code); aimKeys(); }
+    if (event.code === 'Space' || event.key === 'Shift') { event.preventDefault(); game.input.dash = true; }
+  });
+  dialog.addEventListener('keyup', (event) => {
+    if (held.delete(event.code)) aimKeys();
+    if (event.code === 'Space' || event.key === 'Shift') game.input.dash = false;
+  });
+
+  // Press anywhere and pull: the direction from the first point steers.
+  let finger = null;
+  canvas.addEventListener('pointerdown', (event) => {
+    if (game.state.mode !== 'play' || finger) return;
+    event.preventDefault();
+    try { canvas.setPointerCapture(event.pointerId); } catch (e) { /* the pointer is already gone */ }
+    finger = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    const box = dialog.getBoundingClientRect();
+    stick.style.left = `${event.clientX - box.left}px`;
+    stick.style.top = `${event.clientY - box.top}px`;
+    stick.firstElementChild.style.transform = '';
+    stick.hidden = false;
+  });
+  canvas.addEventListener('pointermove', (event) => {
+    if (finger?.id !== event.pointerId) return;
+    let x = event.clientX - finger.x, y = event.clientY - finger.y;
+    const size = Math.hypot(x, y);
+    if (size < 8) return;
+    game.input.x = x / size;
+    game.input.z = y / size;
+    const reach = Math.min(size, 40) / size;
+    stick.firstElementChild.style.transform = `translate(${x * reach}px,${y * reach}px)`;
+  });
+  for (const type of ['pointerup', 'pointercancel']) {
+    canvas.addEventListener(type, (event) => {
+      if (finger?.id !== event.pointerId) return;
+      finger = null;
+      stick.hidden = true;
+      aimKeys();
+    });
+  }
+  const dash = $('[data-do=dash]');
+  dash.addEventListener('pointerdown', (event) => { event.preventDefault(); game.input.dash = true; });
+  for (const type of ['pointerup', 'pointercancel', 'pointerleave']) dash.addEventListener(type, () => { game.input.dash = false; });
+  dialog.addEventListener('contextmenu', (event) => event.preventDefault());
+
+  window.addEventListener('blur', () => { release(); game.pause(); });
+  document.addEventListener('visibilitychange', () => {
+    game.pause();
+    if (document.hidden) game.stop();
+    else if (dialog.open) game.run();
+  });
+  dialog.addEventListener('close', () => { release(); game.stop(); });
+
+  function open() {
+    $('[data-do=pause]').setAttribute('aria-label', text('pause'));
+    $('[data-do=sound]').setAttribute('aria-label', text('sound'));
+    $('[data-do=close]').setAttribute('aria-label', text('close'));
+    dash.textContent = text('dash');
+    soundIcon();
+    game.demo();
+    showMenu();
+    game.run();
+  }
+  return { open, game };
+}

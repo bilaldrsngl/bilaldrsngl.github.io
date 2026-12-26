@@ -27,10 +27,9 @@ const strings = {
     bebiText: 'Etkinlik biletleri için uçtan uca bir web uygulaması: arama, bilet alma ve kategori analizli yönetim paneli. Hazırlanmış sorgular ve şifre özetleme ile güvenli.',
     cineAlt: 'CineGalaxy vizyondaki filmler sayfası', cineCourse: 'Veritabanı Yönetim Sistemleri dersi projesi',
     cineText: 'Bir sinemanın veri tarafı: film, salon, seans ve biletler normalize bir şemada. Transaction’lar aynı koltuğun iki kez satılmasını engelliyor.',
-    level3: 'Bölüm 3', playable: 'Burada oynanır', snakeAlt: 'Yeşil zeminde kırmızı yemlerin peşindeki mavi 3D yılan', snakeCourse: 'Unity ile yaptığım 3D yılan oyunu',
-    snakeText: 'Yılanı yönlendir, kırmızı yemleri ye, gövdenin uzamasını izle. Her parça başın geçtiği yolu takip eder. Buradaki, Unity sahnesinin aynı hız ve dönüşle tarayıcıya uyarlanmış hali.',
-    snakePlay: 'SNAKEE oyna', code: 'Koduna bak', restart: 'Baştan başla', steerLeft: 'Sola dön', steerRight: 'Sağa dön',
-    snakeLabel: '3D yılan oyunu. Sol ve sağ ok tuşları yılanı kırmızı yemlere yönlendirir.',
+    level3: 'Bölüm 3', playable: 'Burada oynanır', snakeAlt: 'Uçan yeşil bir adada kırmızı elmaların peşindeki mavi 3D yılan', snakeCourse: 'Unity ile yaptığım 3D yılan oyunu',
+    snakeText: 'Elmaları ye, uza, hızlanıp böcekleri ez ve dört uçan adayı gez: çayır, çöl, kar ve ışıldayan gece bahçesi. Unity oyunumun tarayıcı için genişletilmiş sürümü.',
+    snakePlay: 'SNAKEE oyna', code: 'Koduna bak',
     photoAlt: 'Bilal, beyaz gömlekle Seine kıyısında, arkada Eyfel Kulesi', about: 'Oyuncu profili',
     aboutText: 'İngilizce Bilgisayar Mühendisliği okuyorum, projelerimi nesne yönelimli programlama üzerine kuruyorum. Sıradaki hedefim Unity ile oyun yapmak.',
     school: 'Okul', schoolText: 'Atatürk Üniversitesi, Erzurum, 2022’den beri', languages: 'Diller', languagesText: 'Türkçe (ana dil), İngilizce (B2)',
@@ -53,7 +52,7 @@ const messages = {
     left: (n) => `${n} more ${n === 1 ? 'skill' : 'skills'} to find`, win: 'Level clear! All skills collected', again: 'Play again',
     needName: 'Write your name.', needEmail: 'Write an email address like name@example.com.', needMessage: 'Write a message.',
     sending: 'Sending...', sent: 'Message sent. Thank you, I will write back.', failed: 'The message was not sent. Try again, or use the Email link.',
-    snakeKeys: 'Steer with the arrows', snakeScore: (n, all) => `Score ${n} / ${all}`, snakeWin: 'All eaten! The snake is full', snakeLoading: 'Loading...', snakeFailed: 'The game could not start in this browser.',
+    snakeLoading: 'Loading...', snakeFailed: 'The game could not start in this browser.',
     image: (i, n) => `Image ${i} of ${n}`
   },
   tr: {
@@ -63,7 +62,7 @@ const messages = {
     left: (n) => `Bulman gereken ${n} yetenek kaldı`, win: 'Bölüm geçildi! Tüm yetenekler toplandı', again: 'Tekrar oyna',
     needName: 'Adını yaz.', needEmail: 'ad@ornek.com gibi bir e-posta adresi yaz.', needMessage: 'Bir mesaj yaz.',
     sending: 'Gönderiliyor...', sent: 'Mesajın ulaştı. Teşekkürler, sana döneceğim.', failed: 'Mesaj gönderilemedi. Tekrar dene ya da E-posta bağlantısını kullan.',
-    snakeKeys: 'Oklarla yönlendir', snakeScore: (n, all) => `Skor ${n} / ${all}`, snakeWin: 'Hepsini yedin! Yılan doydu', snakeLoading: 'Yükleniyor...', snakeFailed: 'Oyun bu tarayıcıda başlatılamadı.',
+    snakeLoading: 'Yükleniyor...', snakeFailed: 'Oyun bu tarayıcıda başlatılamadı.',
     image: (i, n) => `Görsel ${i} / ${n}`
   }
 };
@@ -119,7 +118,7 @@ function beep(notes, length = 0.08, type = 'square') {
   });
 }
 
-$('#sound').addEventListener('click', () => {
+function toggleSound() {
   soundOn = !soundOn;
   if (soundOn) {
     const Context = window.AudioContext || window.webkitAudioContext;
@@ -128,7 +127,8 @@ $('#sound').addEventListener('click', () => {
   }
   $('#sound').setAttribute('aria-pressed', soundOn);
   beep([523, 784]);
-});
+}
+$('#sound').addEventListener('click', toggleSound);
 
 /* ---------- Game ---------- */
 
@@ -614,74 +614,24 @@ viewer.addEventListener('keydown', (event) => {
 /* ---------- SNAKEE ---------- */
 
 const snakeDialog = $('#snake');
-const snakeStatus = $('#snake-status');
 let snakee = null;
 
-// The 3D library is large, so it is only fetched when somebody opens the game.
+// The game and its 3D library are only fetched when somebody opens it.
 $('#snake-open').addEventListener('click', async () => {
+  if (!snakee) snakeDialog.textContent = t('snakeLoading');
   snakeDialog.showModal();
-  $('#snake-game').focus();
   try {
     if (!snakee) {
-      snakeStatus.textContent = t('snakeLoading');
-      const { createSnakee } = await import('./snakee.js?v=4');
-      snakee ??= createSnakee($('#snake-game'), {
-        onScore(score, all) {
-          snakeStatus.textContent = score ? t('snakeScore', score, all) : t('snakeKeys');
-          if (score) beep([660, 880]);
-        },
-        onWin() {
-          snakeStatus.textContent = t('snakeWin');
-          beep([523, 659, 784, 1047], 0.12);
-        }
-      });
+      const { openSnakee } = await import('./snakee/ui.js?v=5');
+      snakee ??= openSnakee(snakeDialog, { lang: () => lang, soundOn: () => soundOn, toggleSound, beep, remember, recall });
     }
-    if (snakeDialog.open) snakee.start();
+    if (snakeDialog.open) snakee.open();
   } catch (error) {
-    snakeStatus.textContent = t('snakeFailed');
+    console.error(error);
+    snakeDialog.textContent = t('snakeFailed');
   }
 });
-$('#snake-again').addEventListener('click', () => {
-  if (!snakee) return;
-  snakee.start();
-  $('#snake-game').focus();
-});
-$('#snake-close').addEventListener('click', () => snakeDialog.close());
-snakeDialog.addEventListener('close', () => snakee?.stop());
-snakeDialog.addEventListener('click', (event) => { if (event.target === snakeDialog) snakeDialog.close(); });
-
-const steerKeys = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
-function steer(side, down) {
-  if (snakee) snakee.keys[side] = down;
-  $(`[data-steer=${side}]`).classList.toggle('down', down);
-}
-snakeDialog.addEventListener('keydown', (event) => {
-  const side = steerKeys[event.code];
-  if (!side || event.ctrlKey || event.metaKey || event.altKey) return;
-  event.preventDefault();
-  steer(side, true);
-});
-snakeDialog.addEventListener('keyup', (event) => { if (steerKeys[event.code]) steer(steerKeys[event.code], false); });
-document.querySelectorAll('[data-steer]').forEach((button) => {
-  const side = button.dataset.steer;
-  button.addEventListener('pointerdown', (event) => { event.preventDefault(); steer(side, true); });
-  for (const type of ['pointerup', 'pointercancel', 'pointerleave']) button.addEventListener(type, () => steer(side, false));
-  button.addEventListener('contextmenu', (event) => event.preventDefault());
-  // Keyboard and screen reader activation arrives as a click without a pointer.
-  button.addEventListener('click', (event) => {
-    if (event.detail) return;
-    steer(side, true);
-    setTimeout(() => steer(side, false), 250);
-  });
-});
-function pauseSnake() {
-  steer('left', false);
-  steer('right', false);
-  if (document.hidden) snakee?.stop();
-  else if (snakeDialog.open) snakee?.resume();
-}
-window.addEventListener('blur', pauseSnake);
-document.addEventListener('visibilitychange', pauseSnake);
+snakeDialog.addEventListener('click', (event) => { if (event.target === snakeDialog && !snakee) snakeDialog.close(); });
 
 /* ---------- Contact form ---------- */
 
