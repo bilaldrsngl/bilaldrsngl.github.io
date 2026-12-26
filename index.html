@@ -1,457 +1,176 @@
 <!DOCTYPE html>
-<html lang="en" class="">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Portfolio and CV - Computer Engineering Student">
-    <title>Bilal - Computer Engineering Student</title>
-    
-    <!-- Apply the saved theme before the page is drawn -->
-    <script>
-        try {
-            if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
-        } catch (e) {}
-    </script>
-
-    <!-- Tailwind CSS CDN (the config must come after the CDN script) -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        primary: {
-                            50: '#f0f9ff', 100: '#e0f2fe', 200: '#bae6fd', 300: '#7dd3fc', 400: '#38bdf8',
-                            500: '#0ea5e9', 600: '#0284c7', 700: '#0369a1', 800: '#075985', 900: '#0c4a6e'
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    
-    <!-- Font Awesome CDN -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <!-- Custom CSS -->
-    <link rel="stylesheet" href="styles.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bilal Dursunoğlu | Computer Engineering Student</title>
+<meta name="description" content="Bilal Dursunoğlu, Computer Engineering student at Atatürk University, heading into game development with C#, C++ and Unity.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bilaldrsngl.github.io/">
+<meta property="og:title" content="Bilal Dursunoğlu">
+<meta property="og:description" content="Computer Engineering student heading into game development. My portfolio is a small game: play it.">
+<meta property="og:image" content="https://bilaldrsngl.github.io/images/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#8fc6ea">
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/pixelify-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+try { if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('night'); } catch (e) {}
+</script>
+<link rel="stylesheet" href="styles.css?v=2">
 </head>
-<body class="bg-white dark:bg-black text-gray-900 dark:text-white transition-colors duration-300 mouse-follow">
-    <!-- Grid Pattern Background -->
-    <div class="grid-pattern"></div>
-    
-    <!-- Blob Animations -->
-    <div class="blob-container">
-        <div class="blob blob-1 animate-blob"></div>
-        <div class="blob blob-2 animate-blob animation-delay-2000"></div>
-        <div class="blob blob-3 animate-blob animation-delay-4000"></div>
-        <div class="blob blob-4 animate-blob"></div>
+<body>
+<a class="skip" href="#projects" data-i18n="skip">Skip to projects</a>
+
+<header class="bar">
+  <nav class="wrap" aria-label="Main">
+    <a class="brand" href="#top">Bilal</a>
+    <div class="links">
+      <a href="#projects" data-i18n="navProjects">Projects</a>
+      <a href="#about" data-i18n="navAbout">About</a>
+      <a href="#erasmus">Erasmus+</a>
+      <a href="#contact" data-i18n="navContact">Contact</a>
     </div>
-    
-    <!-- Scroll Progress Bar -->
-    <div id="scroll-progress" class="fixed top-0 left-0 h-1 bg-primary-600 dark:bg-primary-400 z-[9999] transition-width duration-150"></div>
-    
-    <!-- Back to Top Button -->
-    <button id="back-to-top" class="fixed bottom-8 right-8 bg-primary-600 dark:bg-primary-400 text-white p-4 rounded-full shadow-lg hover:bg-primary-700 dark:hover:bg-primary-500 transition-all duration-300 opacity-0 pointer-events-none z-[9999] transform hover:scale-110" aria-label="Back to top">
-        <i class="fas fa-arrow-up text-xl"></i>
-    </button>
-    
-    <!-- Smooth Scroll Indicator -->
-    <div id="scroll-indicator" class="fixed right-8 top-1/2 transform -translate-y-1/2 z-[9998] hidden md:flex flex-col gap-3">
-        <a href="#home" class="scroll-dot active" data-section="home" title="Home"></a>
-        <a href="#about" class="scroll-dot" data-section="about" title="About"></a>
-        <a href="#cv" class="scroll-dot" data-section="cv" title="CV"></a>
-        <a href="#projects" class="scroll-dot" data-section="projects" title="Projects"></a>
-        <a href="#contact" class="scroll-dot" data-section="contact" title="Contact"></a>
+    <div class="tools">
+      <button type="button" id="lang" lang="tr" aria-label="Türkçeye geç">TR</button>
+      <button type="button" id="theme" aria-pressed="false" aria-label="Night mode">
+        <svg class="sun" viewBox="0 0 11 11" aria-hidden="true"><path d="M5 0h1v2H5zM5 9h1v2H5zM0 5h2v1H0zM9 5h2v1H9zM1 1h1v1H1zM9 1h1v1H9zM1 9h1v1H1zM9 9h1v1H9zM4 3h3v1h1v3H7v1H4V7H3V4h1z"/></svg>
+        <svg class="moon" viewBox="0 0 11 11" aria-hidden="true"><path d="M4 1h3v1H6v1H5v3h1v1h1v1h3v1H9v1H4V9H3V8H2V3h1V2h1z"/></svg>
+      </button>
+      <button type="button" id="sound" aria-pressed="false" aria-label="Sound">
+        <svg viewBox="0 0 11 11" aria-hidden="true"><path d="M1 4h2V3h1V2h1v7H4V8H3V7H1z"/><path class="on" d="M7 4h1v3H7zM9 2h1v7H9z"/><path class="off" d="M7 4h1v1H7zM9 4h1v1H9zM8 5h1v1H8zM7 6h1v1H7zM9 6h1v1H9z"/></svg>
+      </button>
     </div>
-    
-    <!-- Interactive Background Canvas -->
-    <canvas id="interactive-bg" class="fixed top-0 left-0 w-full h-full pointer-events-none z-0"></canvas>
-    
-    <!-- Mouse Trail Circles -->
-    <div id="mouse-trail">
-        <div class="trail-circle"></div>
-        <div class="trail-circle"></div>
-        <div class="trail-circle"></div>
-        <div class="trail-circle"></div>
-        <div class="trail-circle"></div>
-        <div class="trail-circle"></div>
+  </nav>
+</header>
+
+<main>
+<section class="hero" id="top">
+  <canvas id="game" tabindex="0" role="application" data-i18n-label="gameLabel" aria-label="Mini game. Arrow keys walk, space jumps. Hit the blocks to collect skills, jump on the bugs, then reach the flag."></canvas>
+  <div class="wrap intro">
+    <h1>BILAL</h1>
+    <p data-i18n="intro">Computer Engineering student at Atatürk University, heading into game development with C#, C++ and Unity.</p>
+    <div class="row">
+      <button type="button" class="btn gold" id="play" data-i18n="play">Play</button>
+      <a class="btn" href="#projects" data-i18n="seeProjects">See projects</a>
     </div>
-    
-    <!-- Welcome Screen -->
-    <div id="welcome-screen" class="welcome-screen">
-        <div class="welcome-text-container">
-            <h1 id="welcome-text" class="welcome-text">Welcome to my portfolio</h1>
+    <p class="hud" id="hud" aria-live="polite"></p>
+  </div>
+  <span class="pop" id="pop" aria-hidden="true"></span>
+  <div class="pad" id="pad" hidden>
+    <div><button type="button" data-key="left" data-i18n-label="left" aria-label="Walk left"><svg viewBox="0 0 7 7" aria-hidden="true"><path d="M4 0h1v7H4V6H3V5H2V4H1V3h1V2h1V1h1z"/></svg></button><button type="button" data-key="right" data-i18n-label="right" aria-label="Walk right"><svg viewBox="0 0 7 7" aria-hidden="true"><path d="M2 0h1v1h1v1h1v1h1v1H5v1H4v1H3v1H2z"/></svg></button></div>
+    <button type="button" data-key="jump" data-i18n-label="jump" aria-label="Jump"><svg viewBox="0 0 7 7" aria-hidden="true"><path d="M3 1h1v1h1v1h1v1h1v1H0V4h1V3h1V2h1z"/></svg></button>
+  </div>
+</section>
+
+<section class="projects" id="projects">
+  <div class="wrap">
+    <h2 data-i18n="projects">Projects</h2>
+    <div class="levels">
+      <article class="level">
+        <p class="tag"><span data-i18n="level1">Level 1</span><span data-i18n="complete">Complete</span></p>
+        <img src="images/bebi/1.webp" width="1600" height="790" alt="BeBi event listing with ticket cards" data-i18n-alt="bebiAlt">
+        <div class="body">
+          <h3>BeBi</h3>
+          <p class="course" data-i18n="bebiCourse">Web Programming course project</p>
+          <p data-i18n="bebiText">A full-stack web app for event ticketing: search, buy a ticket, and an admin panel with category analytics. Prepared statements and password hashing keep it safe.</p>
+          <p class="tech">PHP / MySQL / JavaScript / HTML / CSS</p>
+          <button type="button" class="btn gold" data-open="bebi" data-i18n="look">Look inside</button>
         </div>
+      </article>
+      <article class="level">
+        <p class="tag"><span data-i18n="level2">Level 2</span><span data-i18n="complete">Complete</span></p>
+        <img src="images/cinegalaxy/1.webp" width="1600" height="783" alt="CineGalaxy page with movies now showing" data-i18n-alt="cineAlt">
+        <div class="body">
+          <h3>CineGalaxy</h3>
+          <p class="course" data-i18n="cineCourse">Database Management Systems course project</p>
+          <p data-i18n="cineText">The data side of a cinema: movies, halls, sessions and tickets in a normalized schema, with transactions that stop the same seat being sold twice.</p>
+          <p class="tech">SQL / PHP / JavaScript / HTML / CSS</p>
+          <button type="button" class="btn gold" data-open="cinegalaxy" data-i18n="look">Look inside</button>
+        </div>
+      </article>
     </div>
+  </div>
+</section>
 
-    <!-- Navigation -->
-    <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 bg-white/95 dark:bg-black/95 backdrop-blur-md border-b border-gray-200/30 dark:border-gray-800/30 shadow-sm">
-        <div class="container mx-auto px-4">
-            <div class="flex items-center justify-between h-14">
-                <!-- Logo -->
-                <div class="flex items-center">
-                    <a href="#home" onclick="scrollToSection('home'); return false;" class="text-xl font-bold text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors">
-                        Portfolio
-                    </a>
-                </div>
+<section class="about" id="about">
+  <div class="wrap sheet">
+    <img class="photo" src="images/profile.webp" width="720" height="960" loading="lazy" alt="Bilal in a white shirt by the Seine, the Eiffel Tower behind" data-i18n-alt="photoAlt">
+    <div class="who">
+      <h2 data-i18n="about">Player profile</h2>
+      <p class="lead" data-i18n="aboutText">I study Computer Engineering in English and build my projects around object-oriented programming. Next goal: making games in Unity.</p>
+      <dl>
+        <div><dt data-i18n="school">School</dt><dd data-i18n="schoolText">Atatürk University, Erzurum, since 2022</dd></div>
+        <div><dt data-i18n="languages">Languages</dt><dd data-i18n="languagesText">Turkish (native), English (B2)</dd></div>
+      </dl>
+      <h3 data-i18n="inventory">Inventory</h3>
+      <ul class="items">
+        <li>C#</li><li>C++</li><li>Unity</li><li>PHP</li><li>SQL</li><li>JavaScript</li><li>HTML/CSS</li><li>Git</li>
+      </ul>
+      <div class="row">
+        <a class="btn gold" href="cv/CV.pdf" target="_blank" rel="noopener" data-i18n="viewCv">View CV</a>
+        <a class="btn" href="cv/CV.pdf" download="Bilal-Dursunoglu-CV.pdf" data-i18n="downloadCv">Download CV</a>
+      </div>
+    </div>
+  </div>
+</section>
 
-                <!-- Navigation - Desktop and Mobile (Horizontal) -->
-                <div class="flex items-center gap-1 ml-auto mr-4 overflow-x-auto scrollbar-hide">
-                    <button onclick="scrollToSection('home')" class="nav-link px-3 py-2 md:px-4 rounded-lg text-xs md:text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-200 whitespace-nowrap" data-section="home">
-                        Home
-                    </button>
-                    <button onclick="scrollToSection('about')" class="nav-link px-3 py-2 md:px-4 rounded-lg text-xs md:text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-200 whitespace-nowrap" data-section="about">
-                        About
-                    </button>
-                    <button onclick="scrollToSection('cv')" class="nav-link px-3 py-2 md:px-4 rounded-lg text-xs md:text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-200 whitespace-nowrap" data-section="cv">
-                        CV
-                    </button>
-                    <button onclick="scrollToSection('projects')" class="nav-link px-3 py-2 md:px-4 rounded-lg text-xs md:text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-200 whitespace-nowrap" data-section="projects">
-                        Projects
-                    </button>
-                    <button onclick="scrollToSection('contact')" class="nav-link px-3 py-2 md:px-4 rounded-lg text-xs md:text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-200 whitespace-nowrap" data-section="contact">
-                        Contact
-                    </button>
-                </div>
+<section class="bonus" id="erasmus">
+  <div class="wrap split">
+    <div>
+      <p class="kicker" data-i18n="bonus">Bonus level</p>
+      <h2 data-i18n="erasmusTitle">Two months in Portugal</h2>
+    </div>
+    <div>
+      <p data-i18n="erasmusText">Erasmus+ volunteer with the European Solidarity Corps in Arrouquelas, July and August 2025. I helped plan community activities and assisted with environmental workshops, working in English with people from different countries.</p>
+      <button type="button" class="btn" data-open="certificate" data-i18n="certificate">See the certificate</button>
+    </div>
+  </div>
+</section>
 
-                <!-- Right Side Actions -->
-                <div class="flex items-center gap-2">
-                    <!-- Theme Toggle -->
-                    <button id="theme-toggle" class="p-2 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors duration-200 focus:outline-none flex items-center gap-1 md:gap-2" aria-label="Toggle Theme">
-                        <i id="theme-icon" class="fas fa-moon text-sm md:text-base"></i>
-                        <span class="text-xs md:text-sm font-medium hidden sm:inline">Change Theme</span>
-                    </button>
-                </div>
-            </div>
-        </div>
+<section class="contact" id="contact">
+  <div class="wrap split">
+    <div>
+      <h2 data-i18n="contactTitle">Join my party?</h2>
+      <p data-i18n="contactText">Have a project, an internship or a question? Write to me.</p>
+      <ul class="social">
+        <li><a href="https://github.com/bilaldrsngl" target="_blank" rel="noopener">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/bilaldursunoglu" target="_blank" rel="noopener">LinkedIn</a></li>
+        <li><a href="https://www.instagram.com/bilaldrsngl" target="_blank" rel="noopener">Instagram</a></li>
+        <li><a href="mailto:bilaldrsngl@gmail.com" data-i18n="email">Email</a></li>
+      </ul>
+    </div>
+    <form id="form" novalidate>
+      <label for="name" data-i18n="name">Name</label>
+      <input id="name" name="name" autocomplete="name" required aria-describedby="name-error">
+      <p class="error" id="name-error"></p>
+      <label for="email" data-i18n="yourEmail">Your email</label>
+      <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error">
+      <p class="error" id="email-error"></p>
+      <label for="message" data-i18n="message">Message</label>
+      <textarea id="message" name="message" rows="5" required aria-describedby="message-error"></textarea>
+      <p class="error" id="message-error"></p>
+      <button class="btn gold" type="submit" data-i18n="send">Send message</button>
+      <p class="status" id="status" role="status"></p>
+    </form>
+  </div>
+</section>
+</main>
 
-    </nav>
+<dialog id="viewer" aria-labelledby="viewer-title">
+  <div class="viewer-head">
+    <h2 id="viewer-title"></h2>
+    <button type="button" class="square" id="close" data-i18n-label="close" aria-label="Close"><svg viewBox="0 0 7 7" aria-hidden="true"><path d="M0 0h2v1h1v1h1V1h1V0h2v2H6v1H5v1h1v1h1v2H5V6H4V5H3v1H2v1H0V5h1V4h1V3H1V2H0z"/></svg></button>
+  </div>
+  <div class="track" id="track" tabindex="0"></div>
+  <div class="viewer-nav">
+    <button type="button" class="square" id="prev" data-i18n-label="prev" aria-label="Previous image"><svg viewBox="0 0 7 7" aria-hidden="true"><path d="M4 0h1v7H4V6H3V5H2V4H1V3h1V2h1V1h1z"/></svg></button>
+    <span id="count"></span>
+    <button type="button" class="square" id="next" data-i18n-label="next" aria-label="Next image"><svg viewBox="0 0 7 7" aria-hidden="true"><path d="M2 0h1v1h1v1h1v1h1v1H5v1H4v1H3v1H2z"/></svg></button>
+  </div>
+  <ul id="points"></ul>
+</dialog>
 
-    <!-- Hero Section -->
-    <section id="home" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary-50 via-white to-primary-50 dark:from-black dark:via-gray-950 dark:to-black pt-16">
-        <div class="container mx-auto px-4 text-center">
-            <div class="hero-content">
-                <div class="mb-6">
-                    <div class="w-48 h-48 md:w-56 md:h-56 lg:w-64 lg:h-64 mx-auto rounded-full bg-gradient-to-br from-primary-400 to-primary-600 dark:from-primary-500 dark:to-primary-700 flex items-center justify-center text-white text-5xl font-bold shadow-lg overflow-hidden border-4 border-white dark:border-gray-800 relative float-animation">
-                        <img id="profile-image" src="images/profile.jpg" alt="Profile Photo" class="profile-photo w-full h-full object-cover object-center" loading="eager" decoding="async" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                        <span id="profile-initial" class="w-full h-full flex items-center justify-center absolute inset-0 bg-gradient-to-br from-primary-400 to-primary-600 dark:from-primary-500 dark:to-primary-700" style="display: none;">B</span>
-                    </div>
-                </div>
-                
-                <h1 class="text-5xl md:text-6xl font-bold text-gray-900 dark:text-white mb-4">
-                    <span class="typing-text">Hello, I'm <span class="text-primary-600 dark:text-primary-400">Bilal</span></span>
-                </h1>
-                
-                <p class="text-xl md:text-2xl text-gray-600 dark:text-gray-300 mb-2">
-                    Computer Engineering Student
-                </p>
-                
-                <p class="text-lg text-gray-500 dark:text-gray-400 mb-8 max-w-2xl mx-auto">
-                    I'm a student passionate about software development, web technologies, and learning new technologies.
-                    Scroll down to learn more about my projects and experiences.
-                </p>
-
-                <div class="flex flex-wrap justify-center gap-4 mb-8">
-                    <a href="#projects" class="hero-btn-primary btn-animate px-8 py-3 bg-primary-600 dark:bg-primary-500 rounded-lg font-semibold hover:bg-primary-700 dark:hover:bg-primary-600 transition-all shadow-lg hover:shadow-xl transform hover:scale-105 flex items-center gap-2">
-                        <i class="fas fa-folder-open hero-btn-icon"></i> 
-                        <span class="hero-btn-text font-bold">View My Projects</span>
-                    </a>
-                    <a href="#cv" class="hero-btn-primary btn-animate px-8 py-3 bg-primary-600 dark:bg-primary-500 rounded-lg font-semibold hover:bg-primary-700 dark:hover:bg-primary-600 transition-all shadow-lg hover:shadow-xl transform hover:scale-105 flex items-center gap-2">
-                        <i class="fas fa-file-pdf hero-btn-icon" style="color: #ffffff !important;"></i> 
-                        <span class="hero-btn-text font-bold" style="color: #ffffff !important;">View CV</span>
-                    </a>
-                </div>
-
-                <div class="flex justify-center gap-6">
-                    <a href="https://github.com/bilaldrsngl" target="_blank" rel="noopener noreferrer" class="text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 transition-all transform hover:scale-125 hover:rotate-12" aria-label="GitHub">
-                        <i class="fab fa-github text-3xl"></i>
-                    </a>
-                    <a href="https://www.linkedin.com/in/bilaldursunoglu" target="_blank" rel="noopener noreferrer" class="text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 transition-all transform hover:scale-125 hover:rotate-12" aria-label="LinkedIn">
-                        <i class="fab fa-linkedin text-3xl"></i>
-                    </a>
-                    <a href="https://www.instagram.com/bilaldrsngl" target="_blank" rel="noopener noreferrer" class="text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 transition-all transform hover:scale-125 hover:rotate-12" aria-label="Instagram">
-                        <i class="fab fa-instagram text-3xl"></i>
-                    </a>
-                    <a href="#" onclick="openEmailClient(); return false;" class="text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 transition-all transform hover:scale-125 hover:rotate-12" aria-label="Email">
-                        <i class="fas fa-envelope text-3xl"></i>
-                    </a>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- About Section -->
-    <section id="about" class="py-20 bg-gradient-to-br from-primary-50 via-white to-primary-50 dark:from-black dark:via-gray-950 dark:to-black">
-        <div class="container mx-auto px-4">
-            <h2 class="text-4xl font-bold text-center text-gray-900 dark:text-white mb-12">
-                About Me
-            </h2>
-            
-            <div class="max-w-4xl mx-auto">
-                <div class="mb-12 text-center">
-                    <div class="about-card gradient-card p-8 shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2">
-                        <div class="flex items-center justify-center mb-4 gap-3">
-                            <div class="icon-wrapper bg-gradient-to-br from-primary-500 to-primary-600 dark:from-primary-400 dark:to-primary-500 p-3 rounded-xl shadow-lg">
-                                <i class="fas fa-code text-white text-2xl"></i>
-                            </div>
-                            <h3 class="text-2xl font-semibold text-gray-900 dark:text-white">Skills</h3>
-                        </div>
-                        <p id="skills-text" class="text-gray-800 dark:text-gray-300 leading-relaxed font-medium">
-                            As an active Computer Engineering student, I am focused on advancing my career in Digital Game Development. I possess a strong foundation in Object-Oriented Programming (OOP), and I solidify this core competency by developing projects in critical game development languages such as C# and C++. I am actively working to build proficiency in creating digital games using the Unity engine, and I continuously expand my knowledge in this field. My practical experience in Web Development (HTML/CSS, PHP) and data management (SQL) supports all aspects of my projects. I use Git/GitHub for project management and version control. As a reliable team player who is open to continuous learning and takes responsibility, I aim to contribute effectively to innovative game and software projects.
-                        </p>
-                    </div>
-                </div>
-
-                <div class="grid md:grid-cols-2 gap-8">
-                    <div class="about-card gradient-card p-8 shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 animated-element">
-                        <div class="flex items-center mb-4 gap-3">
-                            <div class="icon-wrapper bg-gradient-to-br from-primary-500 to-primary-600 dark:from-primary-400 dark:to-primary-500 p-3 rounded-xl shadow-lg">
-                                <i class="fas fa-graduation-cap text-white text-2xl"></i>
-                            </div>
-                            <h3 class="text-2xl font-semibold text-gray-900 dark:text-white">Education</h3>
-                        </div>
-                        <div class="space-y-4">
-                            <div class="p-4 bg-gradient-to-r from-primary-50 to-transparent dark:from-primary-900/30 dark:to-transparent rounded-lg border-l-4 border-primary-500 dark:border-primary-400">
-                                <h4 class="text-xl font-semibold text-gray-900 dark:text-white mb-1">
-                                    English Computer Engineering
-                                </h4>
-                                <p class="text-gray-700 dark:text-gray-400 font-semibold">
-                                    Atatürk University
-                                </p>
-                                <p class="text-sm text-gray-600 dark:text-gray-500 mt-1 font-medium">
-                                    07/09/2022 - Present
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="about-card gradient-card p-8 shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 animated-element">
-                        <div class="flex items-center mb-4 gap-3">
-                            <div class="icon-wrapper bg-gradient-to-br from-primary-500 to-primary-600 dark:from-primary-400 dark:to-primary-500 p-3 rounded-xl shadow-lg">
-                                <i class="fas fa-language text-white text-2xl"></i>
-                            </div>
-                            <h3 class="text-2xl font-semibold text-gray-900 dark:text-white">Languages</h3>
-                        </div>
-                        <div class="space-y-3">
-                            <div class="p-4 bg-gradient-to-r from-primary-50 to-transparent dark:from-primary-900/30 dark:to-transparent rounded-lg border-l-4 border-primary-500 dark:border-primary-400 shadow-sm">
-                                <div class="flex items-center justify-between mb-2">
-                                    <p class="text-gray-900 dark:text-gray-300 font-bold text-lg">Turkish</p>
-                                    <span class="px-3 py-1 bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-300 rounded-full text-xs font-semibold">Native</span>
-                                </div>
-                                <p class="text-sm text-gray-700 dark:text-gray-400 font-medium">Native Language</p>
-                            </div>
-                            <div class="p-4 bg-gradient-to-r from-primary-50 to-transparent dark:from-primary-900/30 dark:to-transparent rounded-lg border-l-4 border-primary-500 dark:border-primary-400 shadow-sm">
-                                <div class="flex items-center justify-between mb-2">
-                                    <p class="text-gray-900 dark:text-gray-300 font-bold text-lg">English</p>
-                                    <span class="px-3 py-1 bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-300 rounded-full text-xs font-semibold">B2</span>
-                            </div>
-                                <p class="text-sm text-gray-700 dark:text-gray-400 font-medium">B2 Level (Independent User) - Upper Intermediate</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- CV Section -->
-    <section id="cv" class="py-20 bg-gradient-to-br from-primary-50 via-white to-primary-50 dark:from-black dark:via-gray-950 dark:to-black">
-        <div class="container mx-auto px-4">
-            <h2 class="text-4xl font-bold text-center text-gray-900 dark:text-white mb-4">
-                Resume (CV)
-            </h2>
-            <p class="text-center text-gray-600 dark:text-gray-300 mb-8 max-w-2xl mx-auto">
-                View or download my resume to learn more about my background and qualifications.
-            </p>
-
-            <div class="max-w-4xl mx-auto">
-                <!-- CV Actions -->
-                <div class="flex flex-wrap justify-center gap-4 mb-8">
-                    <button onclick="toggleCVPreview()" id="view-cv-btn" class="view-cv-btn px-6 py-3 bg-primary-600 dark:bg-primary-500 rounded-lg font-semibold hover:bg-primary-700 dark:hover:bg-primary-600 transition-colors flex items-center gap-2 shadow-lg">
-                        <i class="fas fa-eye view-cv-icon" style="color: #ffffff !important;"></i> 
-                        <span class="view-cv-text font-bold" style="color: #ffffff !important;">View CV</span>
-                    </button>
-                    <a href="cv/CV.pdf" target="_blank" rel="noopener noreferrer" class="view-cv-btn px-6 py-3 bg-primary-600 dark:bg-primary-500 rounded-lg font-semibold hover:bg-primary-700 dark:hover:bg-primary-600 transition-colors flex items-center gap-2 shadow-lg">
-                        <i class="fas fa-external-link-alt view-cv-icon" style="color: #ffffff !important;"></i> 
-                        <span class="view-cv-text font-bold" style="color: #ffffff !important;">Open in New Tab</span>
-                    </a>
-                    <a href="cv/CV.pdf" download class="view-cv-btn px-6 py-3 bg-primary-600 dark:bg-primary-500 rounded-lg font-semibold hover:bg-primary-700 dark:hover:bg-primary-600 transition-colors flex items-center gap-2 shadow-lg">
-                        <i class="fas fa-download view-cv-icon" style="color: #ffffff !important;"></i> 
-                        <span class="view-cv-text font-bold" style="color: #ffffff !important;">Download CV</span>
-                    </a>
-                    <button onclick="toggleCertificatesPreview()" id="certificates-btn" class="view-cv-btn px-6 py-3 bg-primary-600 dark:bg-primary-500 rounded-lg font-semibold hover:bg-primary-700 dark:hover:bg-primary-600 transition-colors flex items-center gap-2 shadow-lg">
-                        <i class="fas fa-certificate view-cv-icon" style="color: #ffffff !important;"></i> 
-                        <span class="view-cv-text font-bold" style="color: #ffffff !important;">Certificates</span>
-                    </button>
-                </div>
-
-                <!-- CV Preview (Hidden by default) -->
-                <div id="cv-preview" class="hidden bg-white dark:bg-gray-900 rounded-lg shadow-2xl overflow-hidden">
-                    <div class="bg-gray-100 dark:bg-gray-800 px-6 py-4 flex items-center justify-between border-b border-gray-200 dark:border-gray-700">
-                        <div class="flex items-center gap-3">
-                            <i class="fas fa-file-pdf text-red-600 text-xl"></i>
-                            <span class="font-semibold text-gray-900 dark:text-white">CV.pdf</span>
-                        </div>
-                        <div class="flex items-center gap-4">
-                            <a href="cv/CV.pdf" target="_blank" rel="noopener noreferrer" class="text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 transition-colors" title="Open in new tab">
-                                <i class="fas fa-external-link-alt"></i>
-                            </a>
-                            <button onclick="toggleCVPreview()" class="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors" title="Close">
-                                <i class="fas fa-times text-xl"></i>
-                            </button>
-                        </div>
-                    </div>
-                    <div class="p-4 bg-gray-50 dark:bg-gray-950" style="height: 80vh;">
-                        <object 
-                            id="cv-object"
-                            data="cv/CV.pdf#toolbar=1&navpanes=1&scrollbar=1" 
-                            type="application/pdf"
-                            width="100%" 
-                            height="100%"
-                            class="rounded-lg"
-                            style="min-height: 600px;">
-                            <div class="text-center text-gray-600 dark:text-gray-400 py-8 px-4">
-                                <p class="mb-4">Your browser doesn't support PDF viewing.</p>
-                                <div class="flex flex-wrap justify-center gap-3">
-                                    <a href="cv/CV.pdf" target="_blank" rel="noopener noreferrer" class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors">
-                                        <i class="fas fa-external-link-alt"></i> Open in New Tab
-                                    </a>
-                                    <a href="cv/CV.pdf" download class="px-4 py-2 bg-white dark:bg-gray-800 dark:text-white text-primary-600 border-2 border-primary-600 rounded-lg hover:bg-primary-50 dark:hover:bg-gray-700 transition-colors">
-                                        <i class="fas fa-download"></i> Download CV
-                                    </a>
-                                </div>
-                            </div>
-                        </object>
-                    </div>
-                </div>
-
-                <!-- Placeholder when CV preview is hidden -->
-                <div id="cv-placeholder" class="text-center text-gray-600 dark:text-gray-400 py-8 px-4">
-                    <i class="fas fa-file-pdf text-6xl mb-4 text-gray-400 dark:text-gray-600"></i>
-                    <p class="text-lg mb-2">Click the "View CV" button above to view the CV or 
-                        <a href="cv/CV.pdf" download class="text-primary-600 dark:text-primary-400 hover:underline font-medium">
-                            download it directly
-                        </a>.
-                    </p>
-                </div>
-
-                <!-- Certificates Preview (Small area, doesn't cover page) -->
-                <div id="certificates-preview" class="hidden mt-8 bg-white dark:bg-gray-900 rounded-xl shadow-2xl overflow-hidden border border-gray-200 dark:border-gray-700">
-                    <div class="bg-gray-100 dark:bg-gray-800 px-6 py-4 flex items-center justify-between border-b border-gray-200 dark:border-gray-700">
-                        <div class="flex items-center gap-3">
-                            <i class="fas fa-certificate text-primary-600 text-xl"></i>
-                            <span class="font-semibold text-gray-900 dark:text-white">Certificates</span>
-                        </div>
-                        <button onclick="toggleCertificatesPreview()" class="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors" title="Close">
-                            <i class="fas fa-times text-xl"></i>
-                        </button>
-                    </div>
-                    <div class="p-6 bg-gray-50 dark:bg-gray-950">
-                        <div id="certificates-container" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                            <!-- Certificates will be dynamically generated here -->
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Projects Section -->
-    <section id="projects" class="py-20 bg-gradient-to-br from-primary-50 via-white to-primary-50 dark:from-black dark:via-gray-950 dark:to-black">
-        <div class="container mx-auto px-4">
-            <h2 class="text-4xl font-bold text-center text-gray-900 dark:text-white mb-4">
-                Projects
-            </h2>
-            <p class="text-center text-gray-600 dark:text-gray-300 mb-12 max-w-2xl mx-auto">
-                Here are some of my recent projects. Click on any project to learn more.
-            </p>
-
-            <div id="projects-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto px-4">
-                <!-- Project cards will be dynamically generated here -->
-            </div>
-        </div>
-    </section>
-
-    <!-- Contact Section -->
-    <section id="contact" class="py-20 bg-gradient-to-br from-primary-50 via-white to-primary-50 dark:from-black dark:via-gray-950 dark:to-black">
-        <div class="container mx-auto px-4">
-            <h2 class="text-4xl font-bold text-center text-gray-900 dark:text-white mb-4">
-                Get In Touch
-            </h2>
-            <p class="text-center text-gray-600 dark:text-gray-300 mb-12 max-w-2xl mx-auto">
-                Feel free to reach out if you'd like to collaborate or have any questions.
-            </p>
-
-            <div class="max-w-2xl mx-auto">
-                <form id="contact-form" class="space-y-6" novalidate>
-                    <div>
-                        <label for="name" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                            Name
-                        </label>
-                        <input type="text" id="name" name="name" required 
-                            class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
-                            placeholder="Your name">
-                    </div>
-
-                    <div>
-                        <label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                            Email
-                        </label>
-                        <input type="email" id="email" name="email" required 
-                            class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
-                            placeholder="your.email@example.com">
-                    </div>
-
-                    <div>
-                        <label for="message" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                            Message
-                        </label>
-                        <textarea id="message" name="message" rows="6" required 
-                            class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all resize-none"
-                            placeholder="Your message..."></textarea>
-                    </div>
-
-                    <button type="submit" 
-                        class="w-full px-6 py-3 bg-primary-600 text-white rounded-lg font-semibold hover:bg-primary-700 transition-colors shadow-lg hover:shadow-xl transform hover:scale-105"
-                        style="touch-action: manipulation; -webkit-tap-highlight-color: transparent; min-height: 48px; cursor: pointer;">
-                        Send Message
-                    </button>
-
-                    <p id="form-status" class="text-sm text-center hidden"></p>
-                </form>
-
-                <div class="mt-12 flex justify-center gap-6">
-                    <a href="https://github.com/bilaldrsngl" target="_blank" rel="noopener noreferrer" 
-                        class="text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 transition-all transform hover:scale-125" aria-label="GitHub">
-                        <i class="fab fa-github text-2xl"></i>
-                    </a>
-                    <a href="https://www.linkedin.com/in/bilaldursunoglu" target="_blank" rel="noopener noreferrer" 
-                        class="text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 transition-all transform hover:scale-125" aria-label="LinkedIn">
-                        <i class="fab fa-linkedin text-2xl"></i>
-                    </a>
-                    <a href="https://www.instagram.com/bilaldrsngl" target="_blank" rel="noopener noreferrer" 
-                        class="text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 transition-all transform hover:scale-125" aria-label="Instagram">
-                        <i class="fab fa-instagram text-2xl"></i>
-                    </a>
-                    <a href="#" onclick="openEmailClient(); return false;" 
-                        class="text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 transition-all transform hover:scale-125" aria-label="Email">
-                        <i class="fas fa-envelope text-2xl"></i>
-                    </a>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="bg-gray-900 dark:bg-black text-gray-400 py-8">
-        <div class="container mx-auto px-4 text-center">
-            <p>&copy; <span id="current-year">2026</span> Bilal. All rights reserved.</p>
-        </div>
-    </footer>
-
-    <!-- Custom JavaScript -->
-    <script src="script.js"></script>
+<script src="script.js?v=2"></script>
 </body>
 </html>

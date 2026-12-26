@@ -1,2050 +1,654 @@
-// Theme Toggle System - Define early for inline onclick support
-function toggleTheme() {
-    const html = document.documentElement;
-    const themeIcon = document.getElementById('theme-icon');
-    
-    // Toggle dark class
-    const isDark = html.classList.toggle('dark');
-    
-    // Update icon
-    if (themeIcon) {
-        themeIcon.className = isDark ? 'fas fa-sun text-base' : 'fas fa-moon text-base';
-    }
-    
-    // Save to localStorage
-    localStorage.setItem('theme', isDark ? 'dark' : 'light');
-    
-    // Force style recalculation to ensure CSS is applied
-    void html.offsetHeight;
+'use strict';
+
+const $ = (selector) => document.querySelector(selector);
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+function remember(key, value) {
+  try { localStorage.setItem(key, value); } catch (e) { /* storage can be blocked */ }
+}
+function recall(key) {
+  try { return localStorage.getItem(key); } catch (e) { return null; }
 }
 
-window.toggleTheme = toggleTheme;
+/* ---------- Language ---------- */
 
-// Copy Email to Clipboard and Show Notification
-function openEmailClient() {
-    const email = 'bilaldrsngl@gmail.com';
-    
-    // Copy email to clipboard
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(email).then(() => {
-            showEmailNotification('Email copied');
-        }).catch(() => {
-            // Fallback for older browsers
-            copyToClipboardFallback(email);
-        });
-    } else {
-        // Fallback for older browsers
-        copyToClipboardFallback(email);
-    }
-}
+// The English text of the page lives in index.html; it is read from there once.
+const strings = {
+  tr: {
+    skip: 'Projelere geç', navProjects: 'Projeler', navAbout: 'Hakkımda', navContact: 'İletişim',
+    gameLabel: 'Mini oyun. Ok tuşları yürütür, boşluk zıplatır. Yetenekleri toplamak için bloklara vur, böceklerin üstüne zıpla, sonra bayrağa ulaş.',
+    intro: 'Atatürk Üniversitesi’nde Bilgisayar Mühendisliği öğrencisiyim. C#, C++ ve Unity ile oyun geliştirmeye ilerliyorum.',
+    play: 'Oyna', seeProjects: 'Projelere bak', left: 'Sola yürü', right: 'Sağa yürü', jump: 'Zıpla',
+    projects: 'Projeler', level1: 'Bölüm 1', level2: 'Bölüm 2', complete: 'Tamamlandı', look: 'İçine bak',
+    bebiAlt: 'BeBi etkinlik listesi ve bilet kartları', bebiCourse: 'Web Programlama dersi projesi',
+    bebiText: 'Etkinlik biletleri için uçtan uca bir web uygulaması: arama, bilet alma ve kategori analizli yönetim paneli. Hazırlanmış sorgular ve şifre özetleme ile güvenli.',
+    cineAlt: 'CineGalaxy vizyondaki filmler sayfası', cineCourse: 'Veritabanı Yönetim Sistemleri dersi projesi',
+    cineText: 'Bir sinemanın veri tarafı: film, salon, seans ve biletler normalize bir şemada. Transaction’lar aynı koltuğun iki kez satılmasını engelliyor.',
+    photoAlt: 'Bilal, beyaz gömlekle Seine kıyısında, arkada Eyfel Kulesi', about: 'Oyuncu profili',
+    aboutText: 'İngilizce Bilgisayar Mühendisliği okuyorum, projelerimi nesne yönelimli programlama üzerine kuruyorum. Sıradaki hedefim Unity ile oyun yapmak.',
+    school: 'Okul', schoolText: 'Atatürk Üniversitesi, Erzurum, 2022’den beri', languages: 'Diller', languagesText: 'Türkçe (ana dil), İngilizce (B2)',
+    inventory: 'Envanter', viewCv: 'CV’yi aç', downloadCv: 'CV’yi indir',
+    bonus: 'Bonus bölüm', erasmusTitle: 'Portekiz’de iki ay',
+    erasmusText: 'Temmuz ve Ağustos 2025’te Arrouquelas’ta Avrupa Dayanışma Programı ile Erasmus+ gönüllüsüydüm. Topluluk etkinliklerinin planlanmasına katıldım, çevre atölyelerine destek verdim ve farklı ülkelerden insanlarla İngilizce çalıştım.',
+    certificate: 'Sertifikayı gör', contactTitle: 'Takıma katılır mısın?', contactText: 'Proje, staj ya da merak ettiğin bir şey için bana yaz.',
+    email: 'E-posta', name: 'Ad', yourEmail: 'E-postan', message: 'Mesaj', send: 'Mesajı gönder',
+    close: 'Kapat', prev: 'Önceki görsel', next: 'Sonraki görsel'
+  },
+  en: {}
+};
 
-// Fallback copy method for older browsers
-function copyToClipboardFallback(text) {
-    const textArea = document.createElement('textarea');
-    textArea.value = text;
-    textArea.style.position = 'fixed';
-    textArea.style.left = '-999999px';
-    textArea.style.top = '-999999px';
-    document.body.appendChild(textArea);
-    textArea.focus();
-    textArea.select();
-    
-    try {
-        document.execCommand('copy');
-        showEmailNotification('Email copied');
-    } catch (err) {
-        showEmailNotification('Could not copy email', true);
-    }
-    
-    document.body.removeChild(textArea);
-}
+// Text that only the script shows.
+const messages = {
+  en: {
+    title: 'Bilal Dursunoğlu | Computer Engineering Student',
+    night: 'Night mode', sound: 'Sound', idle: 'Hit the blocks, squash the bugs, reach the flag',
+    keys: 'Arrow keys walk, space jumps', score: (s, S, b, B) => `Skills ${s}/${S}   Bugs ${b}/${B}`,
+    left: (n) => `${n} more ${n === 1 ? 'skill' : 'skills'} to find`, win: 'Level clear! All skills collected', again: 'Play again',
+    needName: 'Write your name.', needEmail: 'Write an email address like name@example.com.', needMessage: 'Write a message.',
+    sending: 'Sending...', sent: 'Message sent. Thank you, I will write back.', failed: 'The message was not sent. Try again, or use the Email link.',
+    image: (i, n) => `Image ${i} of ${n}`
+  },
+  tr: {
+    title: 'Bilal Dursunoğlu | Bilgisayar Mühendisliği Öğrencisi',
+    night: 'Gece modu', sound: 'Ses', idle: 'Bloklara vur, böcekleri ez, bayrağa ulaş',
+    keys: 'Ok tuşları yürütür, boşluk zıplatır', score: (s, S, b, B) => `Yetenek ${s}/${S}   Böcek ${b}/${B}`,
+    left: (n) => `Bulman gereken ${n} yetenek kaldı`, win: 'Bölüm geçildi! Tüm yetenekler toplandı', again: 'Tekrar oyna',
+    needName: 'Adını yaz.', needEmail: 'ad@ornek.com gibi bir e-posta adresi yaz.', needMessage: 'Bir mesaj yaz.',
+    sending: 'Gönderiliyor...', sent: 'Mesajın ulaştı. Teşekkürler, sana döneceğim.', failed: 'Mesaj gönderilemedi. Tekrar dene ya da E-posta bağlantısını kullan.',
+    image: (i, n) => `Görsel ${i} / ${n}`
+  }
+};
 
-// Show email notification as a bubble
-function showEmailNotification(message, isError = false) {
-    // Find the clicked email icon to position bubble near it
-    const emailIcons = document.querySelectorAll('a[onclick*="openEmailClient"]');
-    let targetElement = null;
-    
-    // Get the last clicked element (most recent)
-    emailIcons.forEach(icon => {
-        if (icon === document.activeElement || icon.matches(':hover')) {
-            targetElement = icon;
-        }
-    });
-    
-    // Fallback to first email icon if none found
-    if (!targetElement && emailIcons.length > 0) {
-        targetElement = emailIcons[0];
-    }
-    
-    // Remove existing bubble if any
-    const existingBubble = document.getElementById('email-bubble');
-    if (existingBubble) {
-        existingBubble.remove();
-    }
-    
-    // Create bubble element
-    const bubble = document.createElement('div');
-    bubble.id = 'email-bubble';
-    bubble.className = 'email-bubble';
-    bubble.innerHTML = `
-        <div class="bubble-content">
-            <i class="fas ${isError ? 'fa-exclamation-circle' : 'fa-check-circle'}"></i>
-            <span>${message}</span>
-        </div>
-    `;
-    
-    // Position bubble near the email icon
-    if (targetElement) {
-        const rect = targetElement.getBoundingClientRect();
-        bubble.style.position = 'fixed';
-        bubble.style.left = `${rect.left + rect.width / 2}px`;
-        bubble.style.top = `${rect.top - 10}px`;
-        bubble.style.transform = 'translate(-50%, -100%)';
-    } else {
-        // Fallback position
-        bubble.style.position = 'fixed';
-        bubble.style.right = '20px';
-        bubble.style.top = '80px';
-    }
-    
-    // Add to body
-    document.body.appendChild(bubble);
-    
-    // Trigger bubble animation
-    setTimeout(() => {
-        bubble.classList.add('bubble-pop');
-    }, 10);
-    
-    // Pop animation after showing message
-    setTimeout(() => {
-        bubble.classList.add('bubble-burst');
-        setTimeout(() => {
-            if (bubble.parentNode) {
-                bubble.parentNode.removeChild(bubble);
-            }
-        }, 600);
-    }, 1500);
-}
-
-window.openEmailClient = openEmailClient;
-
-function initializeTheme() {
-    const savedTheme = localStorage.getItem('theme') || 'light';
-    const html = document.documentElement;
-    const themeIcon = document.getElementById('theme-icon');
-    
-    // Apply saved theme
-    if (savedTheme === 'dark') {
-        html.classList.add('dark');
-        if (themeIcon) themeIcon.className = 'fas fa-sun text-base';
-    } else {
-        html.classList.remove('dark');
-        if (themeIcon) themeIcon.className = 'fas fa-moon text-base';
-    }
-}
-
-// Apply theme immediately
-initializeTheme();
-
-// Interactive Background Particle System
-class Particle {
-    constructor(canvas) {
-        this.canvas = canvas;
-        this.x = Math.random() * canvas.width;
-        this.y = Math.random() * canvas.height;
-        this.size = Math.random() * 3 + 1;
-        this.speedX = Math.random() * 2 - 1;
-        this.speedY = Math.random() * 2 - 1;
-        // Higher opacity for better visibility, especially on white background
-        this.opacity = Math.random() * 0.5 + 0.4;
-    }
-    
-    update(mouseX, mouseY) {
-        // Mouse attraction/repulsion
-        const dx = mouseX - this.x;
-        const dy = mouseY - this.y;
-        const distance = Math.sqrt(dx * dx + dy * dy);
-        
-        if (distance > 0 && distance < 130) {
-            // Repel from mouse - faster escape to farther distances
-            const force = (130 - distance) / 130;
-            this.speedX -= (dx / distance) * force * 0.85;
-            this.speedY -= (dy / distance) * force * 0.85;
-        }
-        
-        // Update position
-        this.x += this.speedX;
-        this.y += this.speedY;
-        
-        // Boundary collision
-        if (this.x < 0 || this.x > this.canvas.width) this.speedX *= -1;
-        if (this.y < 0 || this.y > this.canvas.height) this.speedY *= -1;
-        
-        // Keep particles in bounds
-        this.x = Math.max(0, Math.min(this.canvas.width, this.x));
-        this.y = Math.max(0, Math.min(this.canvas.height, this.y));
-        
-        // Friction - reduced for faster movement and longer escape distance
-        this.speedX *= 0.96;
-        this.speedY *= 0.96;
-    }
-    
-    draw(ctx, mouseX, mouseY) {
-        const dx = mouseX - this.x;
-        const dy = mouseY - this.y;
-        const distance = Math.sqrt(dx * dx + dy * dy);
-        
-        // Glow effect near mouse
-        const glowIntensity = Math.max(0, 1 - distance / 150);
-        
-        // Check if dark mode
-        const isDark = document.documentElement.classList.contains('dark');
-        const colorR = isDark ? 56 : 14;
-        const colorG = isDark ? 189 : 165;
-        const colorB = isDark ? 248 : 233;
-        
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-        
-        // Gradient from mouse position
-        const gradient = ctx.createRadialGradient(
-            mouseX, mouseY, 0,
-            this.x, this.y, distance
-        );
-        
-        // More visible particles, especially on white background
-        const baseOpacity = this.opacity * 1.3;
-        gradient.addColorStop(0, `rgba(${colorR}, ${colorG}, ${colorB}, ${Math.min(1, baseOpacity + glowIntensity * 0.4)})`);
-        gradient.addColorStop(0.5, `rgba(${colorR}, ${colorG}, ${colorB}, ${baseOpacity * 0.7})`);
-        gradient.addColorStop(1, `rgba(${colorR}, ${colorG}, ${colorB}, ${baseOpacity * 0.3})`);
-        
-        ctx.fillStyle = gradient;
-        ctx.fill();
-        
-        // Glow effect - stronger for better visibility
-        if (glowIntensity > 0) {
-            ctx.shadowBlur = 20 * glowIntensity;
-            ctx.shadowColor = `rgba(${colorR}, ${colorG}, ${colorB}, 0.9)`;
-            ctx.fill();
-            ctx.shadowBlur = 0;
-        }
-    }
-}
-
-// Initialize Interactive Background
-let particles = [];
-let canvas, ctx;
-let animationId;
-// Start off-screen so nothing reacts until the mouse actually moves
-let currentMouseX = -1000;
-let currentMouseY = -1000;
-
-function initializeInteractiveBackground() {
-    canvas = document.getElementById('interactive-bg');
-    if (!canvas) return;
-    
-    ctx = canvas.getContext('2d');
-    
-    // Set canvas size
-    function resizeCanvas() {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-    }
-    
-    resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
-    
-    // Create particles - Increased count for better visual effect
-    // (capped, because every pair of particles is compared on each frame)
-    const particleCount = Math.min(250, Math.floor((canvas.width * canvas.height) / 4000));
-    particles = [];
-    for (let i = 0; i < particleCount; i++) {
-        particles.push(new Particle(canvas));
-    }
-    
-    // Start animation
-    animate();
-}
-
-function animate() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    
-    // Update and draw particles
-    particles.forEach(particle => {
-        particle.update(currentMouseX, currentMouseY);
-        particle.draw(ctx, currentMouseX, currentMouseY);
-    });
-    
-    // Check if dark mode
-    const isDark = document.documentElement.classList.contains('dark');
-    const colorR = isDark ? 56 : 14;
-    const colorG = isDark ? 189 : 165;
-    const colorB = isDark ? 248 : 233;
-    
-    // Connect nearby particles with lines - Optimized (only check nearby particles)
-    const maxDistance = 120;
-    const maxDistanceSq = maxDistance * maxDistance;
-    for (let i = 0; i < particles.length; i++) {
-        for (let j = i + 1; j < particles.length; j++) {
-            const dx = particles[i].x - particles[j].x;
-            const dy = particles[i].y - particles[j].y;
-            const distanceSq = dx * dx + dy * dy;
-            
-            // Use squared distance to avoid expensive sqrt
-            if (distanceSq < maxDistanceSq) {
-                const distance = Math.sqrt(distanceSq);
-                ctx.beginPath();
-                ctx.moveTo(particles[i].x, particles[i].y);
-                ctx.lineTo(particles[j].x, particles[j].y);
-                ctx.strokeStyle = `rgba(${colorR}, ${colorG}, ${colorB}, ${0.2 * (1 - distance / maxDistance)})`;
-                ctx.lineWidth = 1;
-                ctx.stroke();
-            }
-        }
-    }
-    
-    // Mouse glow effect removed - using CSS mouse-follow instead
-    
-    animationId = requestAnimationFrame(animate);
-}
-
-// Update mouse position for particles (already handled in mousemove event below)
-
-// Projects Data
-const projects = [
-    {
-        id: 1,
-        title: 'BeBi - Event Management System',
-        subtitle: 'Web Programming Course Project',
-        shortDescription: 'Full-stack web application for event ticketing and management. Built with HTML5, CSS3, JavaScript, PHP, and MySQL.',
-        fullDescription: 'Developed as a final project for the Web Programming course, this is a full-stack web application covering the entire process of event ticketing and management. The project successfully applied both fundamental and advanced concepts required for web application development.\n\nDevelopment and Achievements:\n\nFull-Stack Proficiency: Integrated the front-end (HTML5, CSS3, Vanilla JavaScript) and the server-side (PHP, MySQL) to build the entire application from scratch.\n\nFunctionality: Developed a user flow for event searching and ticket purchasing, alongside an Admin Panel for managers to handle event/user management and category-based analytics.\n\nSecurity Focus: In line with course requirements, I prioritized security by implementing measures like Prepared Statements for SQL Injection protection and password hashing to ensure data integrity.\n\nDesign: Applied modern UI/UX principles and ensured mobile compatibility (Responsive Design) to guarantee the project functions seamlessly across all devices.',
-        technologies: ['HTML5', 'CSS3', 'JavaScript', 'PHP', 'MySQL', 'Responsive Design'],
-        githubUrl: 'https://github.com/bilaldrsngl',
-        images: [
-            'images/web/2.png',
-            'images/web/1.png',
-            'images/web/3.png',
-            'images/web/4.png',
-            'images/web/5.png',
-            'images/web/6.png',
-            'images/web/7.png',
-            'images/web/8.png',
-            'images/web/9.png',
-            'images/web/10.png',
-            'images/web/1.0.png'
-        ],
-        hasCarousel: true,
-        hasModal: true
-    },
-    {
-        id: 2,
-        title: 'CineGalaxy - Cinema Database Management System',
-        subtitle: 'Database Management Systems (DBMS) Course Project',
-        shortDescription: 'Comprehensive cinema operation system with complex database relationships, transaction management, and data integrity controls.',
-        fullDescription: 'This project is designed to simulate the backend data architecture and management of a comprehensive cinema operation system.\n\nKey Database Features:\n\nData Modeling: Designed and implemented complex relationships (One-to-Many, Many-to-Many) between entities such as Movies, Halls, Sessions, Tickets, and Users based on ER diagrams.\n\nData Integrity: Applied transaction management and concurrency control logic to ensure consistency and prevent double-booking of seats.\n\nComplex Queries: Utilized Joins (or Aggregation Pipelines) and grouping functions to calculate revenue analytics and seat occupancy rates.\n\nNormalization: The database schema was normalized to minimize data redundancy and optimize performance.',
-        technologies: ['MSMS', 'PHP', 'CSS', 'HTML', 'JavaScript'],
-        githubUrl: 'https://github.com/bilaldrsngl',
-        images: [
-            'images/dataresim/2.webp',
-            'images/dataresim/1.png',
-            'images/dataresim/3.webp',
-            'images/dataresim/4.png',
-            'images/dataresim/5.png',
-            'images/dataresim/6.png',
-            'images/dataresim/7.png',
-            'images/dataresim/8.png',
-            'images/dataresim/9.png',
-            'images/dataresim/10.png',
-            'images/dataresim/11.png',
-            'images/dataresim/12.png',
-            'images/dataresim/13.png',
-            'images/dataresim/14.png',
-            'images/dataresim/15.png',
-            'images/dataresim/16.png',
-            'images/dataresim/17.png',
-            'images/dataresim/18.png',
-            'images/dataresim/19.png'
-        ],
-        hasCarousel: true,
-        hasModal: true
-    },
+const targets = [
+  ['data-i18n', (el) => el.textContent, (el, v) => { el.textContent = v; }],
+  ['data-i18n-label', (el) => el.getAttribute('aria-label'), (el, v) => el.setAttribute('aria-label', v)],
+  ['data-i18n-alt', (el) => el.alt, (el, v) => { el.alt = v; }]
 ];
-
-// Certificates Data
-const certificates = [
-    {
-        id: 1,
-        title: 'ERASMUS+',
-        subtitle: 'European Solidarity Corps Volunteer',
-        issuer: 'European Solidarity Corps (H2O - Associação de Jovens de Arrouquelas)',
-        date: '01/07/2025 – 30/08/2025',
-        issueDate: '07/09/2025',
-        description: 'Actively participated in an EU-funded volunteering project aimed at building a more inclusive society. The project was conducted entirely in English.',
-        fullDescription: 'European Solidarity Corps Volunteer\n\nOrganization: European Solidarity Corps (H2O - Associação de Jovens de Arrouquelas)\n\nLocation: Arrouquelas, Portugal\n\nDate: 01/07/2025 – 30/08/2025\n\nCertificate Issue Date: 07/09/2025\n\nVerification ID: CXSG-CY7G-9D4L-9T7U\n\nDescription:\n\nActively participated in an EU-funded volunteering project aimed at building a more inclusive society. The project was conducted entirely in English.\n\nKey Responsibilities & Achievements:\n\nActivity Planning: Actively participated in the planning and implementation of youth and community activities.\n\nWorkshop Facilitation: Assisted with educational and environmental workshops and supported local cultural events.\n\nSocial Inclusion: Promoted social inclusion through creative and intercultural initiatives, collaborating with participants from different countries.\n\nLanguage & Adaptability: Demonstrated strong adaptability and communication skills in a multicultural environment where the working language was English.',
-        credentialUrl: '', // Optional
-        credentialId: 'CXSG-CY7G-9D4L-9T7U',
-        icon: 'fas fa-certificate',
-        image: 'images/certificates/WhatsApp Image 2025-11-27 at 23.19.27_fb61a6ea.jpg',
-        images: [
-            'images/certificates/WhatsApp Image 2025-11-27 at 23.19.27_fb61a6ea.jpg',
-            'images/certificates/WhatsApp Image 2025-11-27 at 23.19.27_fff1148d.jpg'
-        ],
-        hasCarousel: true,
-        hasModal: true
-    }
-];
-
-// Mouse Trail Circles
-let mouseX = 0;
-let mouseY = 0;
-let trailCircles = [];
-let circlePositions = [];
-
-// Initialize trail circles
-function initializeMouseTrail() {
-    const trailContainer = document.getElementById('mouse-trail');
-    if (!trailContainer) return;
-    
-    const circles = trailContainer.querySelectorAll('.trail-circle');
-    circles.forEach((circle, index) => {
-        circlePositions.push({ x: 0, y: 0 });
-        circle.style.left = '0px';
-        circle.style.top = '0px';
-        circle.style.opacity = '0';
-    });
+for (const [attr, read] of targets) {
+  document.querySelectorAll(`[${attr}]`).forEach((el) => { strings.en[el.getAttribute(attr)] = read(el); });
 }
 
-// Mouse Movement Tracker with Trail Effect - Optimized
-let mouseUpdateTicking = false;
-document.addEventListener('mousemove', function(event) {
-    mouseX = event.clientX;
-    mouseY = event.clientY;
-    currentMouseX = mouseX;
-    currentMouseY = mouseY;
-    
-    document.documentElement.style.setProperty('--mouse-x', `${mouseX}px`);
-    document.documentElement.style.setProperty('--mouse-y', `${mouseY}px`);
-    
-    if (!mouseUpdateTicking) {
-        requestAnimationFrame(() => {
-    updateTrailCircles();
-            mouseUpdateTicking = false;
-});
-        mouseUpdateTicking = true;
-    }
-}, { passive: true });
+let lang = recall('lang') || (navigator.language || 'en').slice(0, 2).toLowerCase();
+if (lang !== 'tr') lang = 'en';
+const t = (key, ...args) => {
+  const value = messages[lang][key];
+  return typeof value === 'function' ? value(...args) : value;
+};
 
-// Update trail circles position
-let animationFrameId = null;
-
-function updateTrailCircles() {
-    if (animationFrameId) {
-        cancelAnimationFrame(animationFrameId);
-    }
-    
-    animationFrameId = requestAnimationFrame(() => {
-        const trailContainer = document.getElementById('mouse-trail');
-        if (!trailContainer) return;
-        
-        const circles = trailContainer.querySelectorAll('.trail-circle');
-        
-        circles.forEach((circle, index) => {
-            if (index === 0) {
-                // First circle follows mouse directly
-                circlePositions[index] = { x: mouseX, y: mouseY };
-            } else {
-                // Other circles follow the previous one with smooth interpolation
-                const prevPos = circlePositions[index - 1] || { x: mouseX, y: mouseY };
-                const currentPos = circlePositions[index] || { x: mouseX, y: mouseY };
-                
-                circlePositions[index] = {
-                    x: currentPos.x + (prevPos.x - currentPos.x) * 0.4,
-                    y: currentPos.y + (prevPos.y - currentPos.y) * 0.4
-                };
-            }
-            
-            const pos = circlePositions[index];
-            circle.style.left = `${pos.x}px`;
-            circle.style.top = `${pos.y}px`;
-            circle.classList.add('visible');
-        });
-    });
+function applyLanguage() {
+  document.documentElement.lang = lang;
+  document.title = t('title');
+  for (const [attr, , write] of targets) {
+    document.querySelectorAll(`[${attr}]`).forEach((el) => write(el, strings[lang][el.getAttribute(attr)]));
+  }
+  const button = $('#lang');
+  button.textContent = lang === 'en' ? 'TR' : 'EN';
+  button.lang = lang === 'en' ? 'tr' : 'en';
+  button.setAttribute('aria-label', lang === 'en' ? 'Türkçeye geç' : 'Switch to English');
+  $('#theme').setAttribute('aria-label', t('night'));
+  $('#sound').setAttribute('aria-label', t('sound'));
 }
 
-// Hide trail when mouse leaves window
-document.addEventListener('mouseleave', function() {
-    const circles = document.querySelectorAll('.trail-circle');
-    circles.forEach(circle => {
-        circle.classList.remove('visible');
-    });
+/* ---------- Sound ---------- */
+
+let audio = null;
+let soundOn = false;
+
+function beep(notes, length = 0.08, type = 'square') {
+  if (!soundOn || !audio) return;
+  notes.forEach((frequency, i) => {
+    const osc = audio.createOscillator();
+    const gain = audio.createGain();
+    const start = audio.currentTime + i * length;
+    osc.type = type;
+    osc.frequency.value = frequency;
+    gain.gain.setValueAtTime(0.05, start);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + length);
+    osc.connect(gain).connect(audio.destination);
+    osc.start(start);
+    osc.stop(start + length);
+  });
+}
+
+$('#sound').addEventListener('click', () => {
+  soundOn = !soundOn;
+  if (soundOn) {
+    const Context = window.AudioContext || window.webkitAudioContext;
+    if (Context && !audio) audio = new Context();
+    if (audio) audio.resume();
+  }
+  $('#sound').setAttribute('aria-pressed', soundOn);
+  beep([523, 784]);
 });
 
-// Show trail when mouse enters window
-document.addEventListener('mouseenter', function() {
-    updateTrailCircles();
+/* ---------- Game ---------- */
+
+const game = (() => {
+  const canvas = $('#game');
+  const hero = $('.hero');
+  const ctx = canvas.getContext('2d');
+  const hud = $('#hud');
+  const pop = $('#pop');
+  const pad = $('#pad');
+  const SKILLS = ['C#', 'C++', 'Unity', 'PHP', 'SQL', 'JavaScript', 'HTML/CSS', 'Git'];
+  const GRAVITY = 0.17, JUMP = -3.05, SPEED = 1.15;
+
+  const PALETTES = {
+    day: { sky: '#8fc6ea', bands: ['#b9dcf0', '#d9e6e4', '#fbe0ae'], far: '#6f8fb5', snow: '#ffffff', near: '#3f6b86', tree: '#1f4a4a', grass: '#7cc46a', soil: '#2f7a4f', dark: '#25643f' },
+    night: { sky: '#131c36', bands: ['#1b2747', '#263459', '#38446d'], far: '#33456f', snow: '#c4d3ea', near: '#1f3050', tree: '#0f2230', grass: '#3f8a5c', soil: '#1c4d39', dark: '#16402f' }
+  };
+  const COLORS = { H: '#3a2a20', S: '#e8b48f', K: '#17202e', W: '#ffffff', N: '#2b3f66', R: '#d8452e', D: '#8f2417', Y: '#ffd257', O: '#ffb03a' };
+
+  const body = ['..HHHHH..', '.HHHHHHH.', '.HHSSSSH.', '.HSKSSKS.', '..SSSSSS.', '...SSSS..', '..WWWWWW.', '.WWWWWWWW', '.SWWWWWWS', '..WWWWWW.', '..NNNNNN.'];
+  const sprites = {
+    stand: [...body, '..NN..NN.', '..NN..NN.', '..KKK.KKK'],
+    step: [...body, '..NNNNN..', '.NN..NN..', '.KK...KK.'],
+    air: [...body, '.NN...NN.', '.NN..NN..', '.KK..KK..'],
+    bug1: ['..KK..KK..', '...RRRR...', '.RRDRRDRR.', 'RRRRRRRRRR', 'KRRRRRRRRK', 'K.K.KK.K.K'],
+    bug2: ['.KK....KK.', '...RRRR...', '.RRDRRDRR.', 'RRRRRRRRRR', 'KRRRRRRRRK', '.K.K..K.K.'],
+    block: ['KKKKKKKKKKKK', 'KOOOOOOOOOOK', 'KOOOWWWWOOOK', 'KOOWWOOWWOOK', 'KOOOOOOWWOOK', 'KOOOOOWWOOOK', 'KOOOOWWOOOOK', 'KOOOOOOOOOOK', 'KOOOOWWOOOOK', 'KOOOOOOOOOOK', 'KOOOOOOOOOOK', 'KKKKKKKKKKKK'],
+    used: ['KKKKKKKKKKKK', ...Array(10).fill('KWWWWWWWWWWK'), 'KKKKKKKKKKKK']
+  };
+  const images = {};
+  for (const [name, rows] of Object.entries(sprites)) {
+    const image = document.createElement('canvas');
+    image.width = rows[0].length;
+    image.height = rows.length;
+    const c = image.getContext('2d');
+    rows.forEach((row, y) => [...row].forEach((ch, x) => {
+      if (COLORS[ch]) { c.fillStyle = COLORS[ch]; c.fillRect(x, y, 1, 1); }
+    }));
+    images[name] = image;
+  }
+
+  // One screen pixel of the scene is `scale` CSS pixels.
+  let scale, W, H, ground, world, layers;
+  let player, blocks, bugs, sparks, collected, squashed, won, playing = false, camera = 0, tick = 0, notice = '';
+  const keys = { left: false, right: false, jump: false };
+
+  // Small repeatable random generator, so the mountains look the same on each visit.
+  function seeded(seed) {
+    return () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  }
+
+  function ridge(width, base, waves, seed) {
+    const random = seeded(seed);
+    const phases = waves.map(() => random() * 2);
+    return Array.from({ length: width }, (_, x) =>
+      Math.round(base - waves.reduce((sum, [height, size], i) => sum + height * (1 - Math.abs(((x / size + phases[i]) % 2) - 1)), 0)));
+  }
+
+  function layer(width, draw) {
+    const image = document.createElement('canvas');
+    image.width = width;
+    image.height = H;
+    draw(image.getContext('2d'), width);
+    return image;
+  }
+
+  function paintLayers() {
+    const night = document.documentElement.classList.contains('night');
+    const p = PALETTES[night ? 'night' : 'day'];
+    layers = {
+      sky: layer(W, (c, w) => {
+        c.fillStyle = p.sky;
+        c.fillRect(0, 0, w, H);
+        p.bands.forEach((color, i) => { c.fillStyle = color; c.fillRect(0, ground - 32 + i * 7, w, H); });
+        if (!night) return;
+        const random = seeded(77);
+        c.fillStyle = '#eef3fb';
+        const textEnd = ($('.intro').offsetHeight + 8) / scale;
+        for (let i = 0; i < w * 0.6; i++) {
+          const x = Math.floor(random() * w), y = Math.floor(random() * (ground - 45));
+          // Keep stars out from behind the text.
+          if (y > textEnd || Math.abs(x - w / 2) * scale > 330) c.fillRect(x, y, 1, 1);
+        }
+        c.fillStyle = '#f7e7b0';
+        const mx = Math.round(w * 0.86), my = 22;
+        c.fillRect(mx - 3, my - 5, 7, 11); c.fillRect(mx - 5, my - 3, 11, 7); c.fillRect(mx - 4, my - 4, 9, 9);
+        c.fillStyle = '#dcc98c';
+        c.fillRect(mx - 2, my - 2, 2, 2); c.fillRect(mx + 2, my + 1, 2, 2);
+      }),
+      far: layer(world, (c, w) => {
+        const random = seeded(5);
+        ridge(w, ground - 14, [[22, 34], [7, 11], [2, 3]], 9).forEach((y, x) => {
+          c.fillStyle = p.far;
+          c.fillRect(x, y, 1, H);
+          const snow = Math.round((ground - 27 - y) * 0.62 + random() * 2 - 1);
+          if (snow > 0) { c.fillStyle = p.snow; c.fillRect(x, y, 1, snow); }
+        });
+      }),
+      near: layer(world, (c, w) => {
+        c.fillStyle = p.near;
+        ridge(w, ground - 6, [[12, 22], [4, 7]], 21).forEach((y, x) => c.fillRect(x, y, 1, H));
+      }),
+      front: layer(world, (c, w) => {
+        const random = seeded(31);
+        c.fillStyle = p.tree;
+        for (let x = 6; x < w; x += 10 + Math.floor(random() * 26)) {
+          const size = 6 + Math.floor(random() * 5);
+          for (let i = 0; i < size; i++) c.fillRect(x - (i >> 1), ground - size + i, 2 * (i >> 1) + 1, 1);
+        }
+        c.fillStyle = p.soil;
+        c.fillRect(0, ground, w, H);
+        c.fillStyle = p.grass;
+        c.fillRect(0, ground, w, 1);
+        c.fillStyle = p.dark;
+        for (let i = 0; i < w / 5; i++) c.fillRect(Math.floor(random() * w), ground + 3 + Math.floor(random() * (H - ground - 4)), 2, 1);
+      })
+    };
+  }
+
+  function reset() {
+    player = { x: 24, y: ground - 14, w: 7, h: 14, vx: 0, vy: 0, face: 1, grounded: true, hurt: 0 };
+    const gap = (world - 150) / (SKILLS.length - 1);
+    blocks = SKILLS.map((name, i) => ({ name, x: Math.round(58 + i * gap), y: ground - (i % 2 ? 48 : 43), w: 12, h: 12, got: false, bump: 0 }));
+    bugs = [0.3, 0.55, 0.78].map((f, i) => ({ x: world * f, y: ground - 6, w: 10, h: 6, vx: i % 2 ? 0.28 : -0.28, from: world * f - 28, to: world * f + 28, flat: 0 }));
+    sparks = [];
+    collected = 0;
+    squashed = 0;
+    won = false;
+    notice = '';
+  }
+
+  function resize() {
+    const box = hero.getBoundingClientRect();
+    scale = box.width < 720 ? 4 : 6;
+    W = Math.ceil(box.width / scale);
+    H = Math.ceil(box.height / scale);
+    ground = H - (box.width < 720 ? 18 : 12);
+    const size = Math.max(480, W);
+    const changed = size !== world;
+    world = size;
+    canvas.width = W;
+    canvas.height = H;
+    // A phone's address bar changes only the height: keep the game going then.
+    if (!player || changed) reset();
+    else {
+      const shift = ground - resize.ground;
+      [player, ...blocks, ...bugs].forEach((thing) => { thing.y += shift; });
+      sparks = [];
+    }
+    resize.ground = ground;
+    paintLayers();
+    draw();
+  }
+
+  function showHud() {
+    let text = t('idle');
+    if (won) text = t('win');
+    else if (notice) text = notice;
+    else if (collected || squashed) text = t('score', collected, SKILLS.length, squashed, bugs.length);
+    else if (playing && pad.hidden) text = t('keys');
+    if (hud.textContent !== text) hud.textContent = text;
+    $('#play').textContent = won ? t('again') : strings[lang].play;
+  }
+
+  function burst(x, y, colors, count) {
+    if (reducedMotion.matches) return;
+    for (let i = 0; i < count; i++) {
+      sparks.push({ x, y, vx: (Math.random() - 0.5) * 3, vy: -Math.random() * 3, life: 30 + Math.random() * 50, color: colors[i % colors.length] });
+    }
+  }
+
+  function collect(block) {
+    block.bump = 8;
+    if (block.got) { beep([140]); return; }
+    block.got = true;
+    collected++;
+    notice = '';
+    burst(block.x + 6, block.y, ['#ffd257', '#ffffff'], 10);
+    beep([660, 880]);
+    pop.textContent = block.name;
+    const half = pop.offsetWidth / 2 + 4;
+    const x = (block.x + 6 - camera) * scale;
+    pop.style.left = `${Math.max(half, Math.min(hero.clientWidth - half, x)) - pop.offsetWidth / 2}px`;
+    pop.style.top = `${block.y * scale - 48}px`;
+    pop.classList.remove('show');
+    void pop.offsetWidth; // restart the animation
+    pop.classList.add('show');
+  }
+
+  const overlaps = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+
+  function jump() {
+    if (player.grounded) { player.vy = JUMP; player.grounded = false; beep([330, 440], 0.05); }
+  }
+
+  function movePlayer() {
+    player.vx = player.hurt > 20 ? player.vx : (keys.right - keys.left) * SPEED;
+    if (player.hurt) player.hurt--;
+    if (player.vx && player.hurt <= 20) player.face = Math.sign(player.vx);
+    if (keys.jump) jump();
+
+    player.x = Math.max(2, Math.min(world - 10, player.x + player.vx));
+    for (const block of blocks) {
+      if (overlaps(player, block)) player.x = player.vx > 0 ? block.x - player.w : block.x + block.w;
+    }
+    player.vy = Math.min(player.vy + GRAVITY, 4);
+    player.y += player.vy;
+    player.grounded = false;
+    const hits = blocks.filter((block) => overlaps(player, block));
+    if (hits.length) {
+      if (player.vy < 0) {
+        hits.forEach(collect);
+        player.y = hits[0].y + hits[0].h;
+      } else {
+        player.y = hits[0].y - player.h;
+        player.grounded = true;
+      }
+      player.vy = 0;
+    }
+    if (player.y + player.h >= ground) {
+      player.y = ground - player.h;
+      player.vy = 0;
+      player.grounded = true;
+    }
+  }
+
+  function update() {
+    tick++;
+    const falling = player.vy > 0;
+    if (playing) movePlayer();
+
+    for (const bug of bugs) {
+      if (bug.flat) { if (bug.flat < 60) bug.flat++; continue; }
+      if (playing || !reducedMotion.matches) {
+        bug.x += bug.vx;
+        if (bug.x < bug.from || bug.x > bug.to) bug.vx = bug.x < bug.from ? Math.abs(bug.vx) : -Math.abs(bug.vx);
+      }
+      if (!playing || !overlaps(player, bug)) continue;
+      if (falling && player.y + player.h < bug.y + 5) {
+        bug.flat = 1;
+        squashed++;
+        notice = '';
+        player.vy = JUMP * 0.7;
+        burst(bug.x + 5, bug.y, ['#d8452e', '#17202e'], 8);
+        beep([220, 160]);
+      } else if (!player.hurt) {
+        player.hurt = 50;
+        player.vx = player.x < bug.x ? -1.6 : 1.6;
+        player.vy = -1.6;
+        beep([200, 150, 110]);
+      }
+    }
+
+    for (const block of blocks) if (block.bump) block.bump--;
+    sparks = sparks.filter((s) => { s.x += s.vx; s.y += s.vy; s.vy += 0.08; return --s.life > 0; });
+
+    if (playing && !won) {
+      if (player.x > world - 34) {
+        if (collected === SKILLS.length) {
+          won = true;
+          beep([523, 659, 784, 1047, 784, 1047], 0.12);
+          for (let i = 0; i < 6; i++) burst(world - 60 + i * 10, ground - 50, ['#ffd257', '#d8452e', '#ffffff', '#7cc46a', '#8fc6ea'], 16);
+        } else notice = t('left', SKILLS.length - collected);
+      } else if (notice && player.x < world - 60) notice = '';
+    }
+    const target = Math.max(0, Math.min(world - W, player.x - W / 2 + 4));
+    camera += (target - camera) * 0.12;
+    if (Math.abs(target - camera) < 0.3) camera = target;
+  }
+
+  function put(image, x, y, flip) {
+    x = Math.round(x - camera);
+    y = Math.round(y);
+    if (x < -20 || x > W + 20) return;
+    if (!flip) { ctx.drawImage(image, x, y); return; }
+    ctx.save();
+    ctx.scale(-1, 1);
+    ctx.drawImage(image, -x - image.width, y);
+    ctx.restore();
+  }
+
+  function draw() {
+    ctx.drawImage(layers.sky, 0, 0);
+    ctx.drawImage(layers.far, -Math.round(camera * 0.2), 0);
+    ctx.drawImage(layers.near, -Math.round(camera * 0.45), 0);
+    ctx.drawImage(layers.front, -Math.round(camera), 0);
+
+    // Finish flag
+    const fx = Math.round(world - 22 - camera);
+    ctx.fillStyle = '#17202e';
+    ctx.fillRect(fx, ground - 34, 2, 34);
+    ctx.fillStyle = collected === SKILLS.length ? '#7cc46a' : '#d8452e';
+    ctx.fillRect(fx + 2, ground - 33, 10, 3);
+    ctx.fillRect(fx + 2, ground - 30, 13, 3);
+    ctx.fillRect(fx + 2, ground - 27, 10, 3);
+
+    for (const block of blocks) put(images[block.got ? 'used' : 'block'], block.x, block.y - (block.bump > 4 ? 8 - block.bump : block.bump) / 2);
+    for (const bug of bugs) {
+      if (!bug.flat) put(images[tick >> 3 & 1 ? 'bug1' : 'bug2'], bug.x, bug.y);
+      else if (bug.flat < 60) { ctx.fillStyle = '#8f2417'; ctx.fillRect(Math.round(bug.x - camera), ground - 2, 10, 2); }
+    }
+    if (!(player.hurt && tick >> 2 & 1)) {
+      const pose = !player.grounded ? 'air' : player.vx && tick >> 3 & 1 ? 'step' : 'stand';
+      put(images[pose], player.x - 1, player.y, player.face < 0);
+    }
+    for (const s of sparks) {
+      ctx.fillStyle = s.color;
+      ctx.fillRect(Math.round(s.x - camera), Math.round(s.y), 2, 2);
+    }
+  }
+
+  // Fixed 60 steps a second whatever the screen's refresh rate; stops while off screen.
+  let frame = 0, last = 0, rest = 0, visible = true;
+  function loop(now) {
+    rest = Math.min(rest + now - last, 100);
+    last = now;
+    let moved = false;
+    while (rest >= 1000 / 60) { update(); rest -= 1000 / 60; moved = true; }
+    if (moved) { draw(); showHud(); }
+    frame = requestAnimationFrame(loop);
+  }
+  function run() {
+    const wanted = visible && !document.hidden && (playing || !reducedMotion.matches);
+    if (wanted && !frame) { last = performance.now(); frame = requestAnimationFrame(loop); }
+    if (!wanted && frame) { cancelAnimationFrame(frame); frame = 0; }
+  }
+
+  function release() {
+    keys.left = keys.right = keys.jump = false;
+    pad.querySelectorAll('.down').forEach((button) => button.classList.remove('down'));
+  }
+  function start() {
+    if (won) reset();
+    playing = true;
+    pad.hidden = !matchMedia('(pointer: coarse)').matches;
+    canvas.focus({ preventScroll: true });
+    hero.scrollIntoView({ block: 'end' });
+    showHud();
+    run();
+  }
+
+  const KEYS = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'jump', KeyW: 'jump', Space: 'jump' };
+  canvas.addEventListener('keydown', (event) => {
+    const key = KEYS[event.code];
+    if (!key || event.ctrlKey || event.metaKey || event.altKey) return;
+    event.preventDefault();
+    if (!playing) start();
+    keys[key] = true;
+  });
+  canvas.addEventListener('keyup', (event) => { if (KEYS[event.code]) keys[KEYS[event.code]] = false; });
+  canvas.addEventListener('blur', release);
+  canvas.addEventListener('click', () => { if (!playing) start(); });
+
+  pad.querySelectorAll('button').forEach((button) => {
+    const set = (down) => { keys[button.dataset.key] = down; button.classList.toggle('down', down); };
+    button.addEventListener('pointerdown', (event) => { event.preventDefault(); set(true); });
+    for (const type of ['pointerup', 'pointercancel', 'pointerleave']) button.addEventListener(type, () => set(false));
+    button.addEventListener('contextmenu', (event) => event.preventDefault());
+    // Keyboard and screen reader activation arrives as a click without a pointer.
+    button.addEventListener('click', (event) => {
+      if (event.detail) return;
+      set(true);
+      setTimeout(() => set(false), 250);
+    });
+  });
+
+  $('#play').addEventListener('click', start);
+  document.addEventListener('visibilitychange', () => { release(); run(); });
+  reducedMotion.addEventListener('change', run);
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; run(); }).observe(hero);
+  new ResizeObserver(resize).observe(hero);
+  resize();
+
+  return { repaint() { paintLayers(); draw(); }, showHud };
+})();
+
+/* ---------- Header buttons ---------- */
+
+function applyTheme() {
+  const night = document.documentElement.classList.contains('night');
+  $('#theme').setAttribute('aria-pressed', night);
+  $('meta[name=theme-color]').content = night ? '#131c36' : '#8fc6ea';
+}
+$('#theme').addEventListener('click', () => {
+  const night = document.documentElement.classList.toggle('night');
+  remember('theme', night ? 'dark' : 'light');
+  applyTheme();
+  game.repaint();
+  beep(night ? [440, 330] : [330, 440]);
+});
+$('#lang').addEventListener('click', () => {
+  lang = lang === 'en' ? 'tr' : 'en';
+  remember('lang', lang);
+  applyLanguage();
+  game.showHud();
 });
 
-// Scroll Progress Bar
-// Throttle function for performance: runs at most once per `wait` ms, plus once at the end
-function throttle(func, wait) {
-    let timeout = null;
-    let lastRun = 0;
-    return function executedFunction(...args) {
-        const run = () => {
-            timeout = null;
-            lastRun = Date.now();
-            func(...args);
-        };
-        const remaining = wait - (Date.now() - lastRun);
-        if (remaining <= 0) {
-            clearTimeout(timeout);
-            run();
-        } else if (timeout === null) {
-            timeout = setTimeout(run, remaining);
-        }
-    };
-}
+/* ---------- Project and certificate viewer ---------- */
 
-function initializeScrollProgress() {
-    const progressBar = document.getElementById('scroll-progress');
-    if (!progressBar) return;
-    
-    const updateProgress = throttle(() => {
-        const windowHeight = document.documentElement.scrollHeight - window.innerHeight;
-        const scrolled = windowHeight > 0 ? (window.scrollY / windowHeight) * 100 : 0;
-        progressBar.style.width = `${scrolled}%`;
-    }, 16); // ~60fps
-    
-    window.addEventListener('scroll', updateProgress, { passive: true });
-}
+const galleries = {
+  bebi: {
+    title: { en: 'BeBi', tr: 'BeBi' }, folder: 'images/bebi', count: 8, size: [1600, 790],
+    points: {
+      en: ['Visitors search events, add tickets to a cart and pay.', 'Managers handle events and users in an admin panel and see sales by category.', 'Built from scratch with PHP and MySQL on the server and plain JavaScript in the browser.', 'Prepared statements block SQL injection, and passwords are stored hashed.'],
+      tr: ['Ziyaretçiler etkinlik arar, biletleri sepete ekler ve öder.', 'Yöneticiler panelden etkinlik ve kullanıcıları yönetir, satışları kategoriye göre görür.', 'Sunucuda PHP ve MySQL, tarayıcıda saf JavaScript ile sıfırdan yazıldı.', 'Hazırlanmış sorgular SQL enjeksiyonunu engeller, şifreler özetlenerek saklanır.']
+    }
+  },
+  cinegalaxy: {
+    title: { en: 'CineGalaxy', tr: 'CineGalaxy' }, folder: 'images/cinegalaxy', count: 9, size: [1600, 783],
+    points: {
+      en: ['Movies, halls, sessions, tickets and users are modeled from ER diagrams with one-to-many and many-to-many relations.', 'Transactions and concurrency control prevent double-booked seats.', 'Joins and grouping calculate revenue and seat occupancy.', 'The schema is normalized to keep data from repeating.'],
+      tr: ['Film, salon, seans, bilet ve kullanıcılar ER diyagramlarından bire çok ve çoka çok ilişkilerle modellendi.', 'Transaction ve eşzamanlılık kontrolü aynı koltuğun iki kez satılmasını önler.', 'Join ve gruplama sorguları geliri ve salon doluluğunu hesaplar.', 'Şema, veri tekrarını önlemek için normalize edildi.']
+    }
+  },
+  certificate: {
+    title: { en: 'Youthpass certificate', tr: 'Youthpass sertifikası' }, folder: 'images/certificate', count: 2, size: [1140, 1600],
+    points: {
+      en: ['Host: H2O - Associação de Jovens de Arrouquelas, Portugal.', '1 July to 30 August 2025, issued 7 September 2025.', 'Verification ID: CXSG-CY7G-9D4L-9T7U'],
+      tr: ['Ev sahibi: H2O - Associação de Jovens de Arrouquelas, Portekiz.', '1 Temmuz - 30 Ağustos 2025, veriliş tarihi 7 Eylül 2025.', 'Doğrulama kodu: CXSG-CY7G-9D4L-9T7U']
+    }
+  }
+};
 
-// Back to Top Button
-function initializeBackToTop() {
-    const backToTopBtn = document.getElementById('back-to-top');
-    if (!backToTopBtn) return;
-    
-    const updateButton = throttle(() => {
-        if (window.scrollY > 300) {
-            backToTopBtn.classList.add('visible');
-            backToTopBtn.style.opacity = '1';
-            backToTopBtn.style.pointerEvents = 'auto';
-        } else {
-            backToTopBtn.classList.remove('visible');
-            backToTopBtn.style.opacity = '0';
-            backToTopBtn.style.pointerEvents = 'none';
-        }
-    }, 100);
-    
-    window.addEventListener('scroll', updateButton, { passive: true });
-    
-    backToTopBtn.addEventListener('click', () => {
-        window.scrollTo({
-            top: 0,
-            behavior: 'smooth'
-        });
-    });
-}
+const viewer = $('#viewer');
+const track = $('#track');
+let slides = 0;
+const current = () => Math.round(track.scrollLeft / track.clientWidth);
 
-// Smooth Scroll Indicator
-function initializeScrollIndicator() {
-    const dots = document.querySelectorAll('.scroll-dot');
-    const sections = document.querySelectorAll('section[id]');
-    
-    if (dots.length === 0) return;
-    
-    // Update active dot on scroll - throttled
-    const updateActiveDot = throttle(() => {
-        let current = '';
-        sections.forEach(section => {
-            const sectionTop = section.offsetTop;
-            if (window.scrollY >= sectionTop - 200) {
-                current = section.getAttribute('id');
-            }
-        });
-        
-        dots.forEach(dot => {
-            dot.classList.remove('active');
-            if (dot.getAttribute('data-section') === current) {
-                dot.classList.add('active');
-            }
-        });
-    }, 100);
-    
-    window.addEventListener('scroll', updateActiveDot, { passive: true });
-    updateActiveDot();
-    
-    // Smooth scroll on click
-    dots.forEach(dot => {
-        dot.addEventListener('click', (e) => {
-            e.preventDefault();
-            const targetId = dot.getAttribute('data-section');
-            const targetSection = document.getElementById(targetId);
-            if (targetSection) {
-                targetSection.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'start'
-                });
-            }
-        });
-    });
+function updateCount() {
+  const i = current();
+  $('#count').textContent = `${i + 1} / ${slides}`;
+  $('#prev').disabled = i === 0;
+  $('#next').disabled = i === slides - 1;
 }
-
-// Typing Effect for Hero Title - English only
-function initializeTypingEffect() {
-    const typingElement = document.querySelector('.typing-text');
-    if (!typingElement) return;
-    
-    // Clear and prepare for typing animation
-    const baseText = "Hello, I'm ";
-    const nameText = "Bilal";
-    typingElement.innerHTML = baseText;
-    typingElement.style.opacity = '1';
-    typingElement.style.visibility = 'visible';
-    
-    let charIndex = 0;
-    let typingSpeed = 100;
-    
-    function type() {
-        if (charIndex < nameText.length) {
-            // Typing "Bilal" - name kısmını renkli göster
-            const typedName = nameText.substring(0, charIndex + 1);
-            typingElement.innerHTML = baseText + '<span class="text-primary-600 dark:text-primary-400">' + typedName + '</span><span class="typing-cursor"></span>';
-            charIndex++;
-            setTimeout(type, typingSpeed);
-        } else {
-            // "Hello, I'm Bilal" tamamlandı - cursor'ı kaldır
-            typingElement.innerHTML = baseText + '<span class="text-primary-600 dark:text-primary-400">' + nameText + '</span>';
-        }
-    }
-    
-    // Start typing after a short delay
-    setTimeout(type, 1000);
+function go(step) {
+  const i = Math.max(0, Math.min(slides - 1, current() + step));
+  track.scrollTo({ left: i * track.clientWidth, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
 }
-
-// Enhanced Contact Form Validation
-function validateField(field) {
-    const value = field.value.trim();
-    let isValid = true;
-    let errorMessage = '';
-    
-    // Remove previous error
-    const existingError = field.parentElement.querySelector('.error-message');
-    if (existingError) {
-        existingError.remove();
-    }
-    field.classList.remove('error', 'valid');
-    
-    // Validation rules
-    if (field.hasAttribute('required') && !value) {
-        isValid = false;
-        errorMessage = 'This field is required';
-    } else if (field.type === 'email' && value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-        isValid = false;
-        errorMessage = 'Please enter a valid email';
-    } else if (field.name === 'message' && value.length < 10) {
-        isValid = false;
-        errorMessage = 'Message must be at least 10 characters';
-    }
-    
-    if (!isValid) {
-        field.classList.add('error');
-        const errorDiv = document.createElement('div');
-        errorDiv.className = 'error-message text-red-500 text-sm mt-1';
-        errorDiv.textContent = errorMessage;
-        field.parentElement.appendChild(errorDiv);
-    } else if (value) {
-        field.classList.add('valid');
-    }
-    
-    return isValid;
-}
-
-function initializeContactForm() {
-    const form = document.getElementById('contact-form');
-    const statusMsg = document.getElementById('form-status');
-    
-    if (!form) return;
-    
-    const inputs = form.querySelectorAll('input, textarea');
-    
-    // Add focus/blur animations and validation
-    inputs.forEach(input => {
-        input.addEventListener('focus', function() {
-            this.parentElement.classList.add('focused');
-            this.style.transform = 'scale(1.02)';
-            this.style.transition = 'transform 0.2s ease';
-            // Remove error on focus
-            this.classList.remove('error');
-            const existingError = this.parentElement.querySelector('.error-message');
-            if (existingError) {
-                existingError.remove();
-            }
-        });
-        
-        input.addEventListener('blur', function() {
-            this.parentElement.classList.remove('focused');
-            this.style.transform = 'scale(1)';
-            // Only validate if field has been touched (has value or was previously validated)
-            if (this.value.trim() || this.classList.contains('touched')) {
-                this.classList.add('touched');
-                validateField(this);
-            }
-        });
-        
-        input.addEventListener('input', function() {
-            // Mark as touched when user starts typing
-            this.classList.add('touched');
-            // Only validate if there's content or if there was a previous error
-            if (this.value.trim() || this.classList.contains('error')) {
-                validateField(this);
-            }
-        });
-    });
-    
-    form.addEventListener('submit', async function(e) {
-        e.preventDefault();
-        
-        // Mark all fields as touched on submit
-        inputs.forEach(input => {
-            input.classList.add('touched');
-        });
-        
-        let isValid = true;
-        inputs.forEach(input => {
-            if (!validateField(input)) {
-                isValid = false;
-            }
-        });
-        
-        if (!isValid) {
-            if (statusMsg) {
-                statusMsg.textContent = 'Please fix the errors above';
-                statusMsg.classList.remove('hidden', 'success');
-                statusMsg.classList.add('error');
-            }
-            return;
-        }
-        
-        const formData = {
-            name: document.getElementById('name')?.value || '',
-            email: document.getElementById('email')?.value || '',
-            message: document.getElementById('message')?.value || '',
-        };
-        
-        // Get submit button (it's the button inside the form)
-        const submitButton = form.querySelector('button[type="submit"]');
-        let originalText = '';
-        
-        // Disable submit button
-        if (submitButton) {
-            submitButton.disabled = true;
-            originalText = submitButton.innerHTML;
-            submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
-        }
-        if (statusMsg) {
-            statusMsg.classList.add('hidden');
-        }
-        
-        // Send email using Web3Forms API (free email service)
-        // Get your access key from https://web3forms.com/
-        const accessKey = '2c077938-46fb-4d74-8300-4ca789ab87ab';
-        
-        // Send email using Web3Forms
-        fetch('https://api.web3forms.com/submit', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json'
-            },
-            body: JSON.stringify({
-                access_key: accessKey,
-                subject: `Portfolio Contact Form: ${formData.name}`,
-                from_name: formData.name,
-                name: formData.name,
-                email: formData.email, // used as the reply-to address
-                message: formData.message
-            })
-        })
-        .then(async (response) => {
-            const result = await response.json();
-            if (response.ok && result.success) {
-                showSuccessMessage(submitButton, statusMsg, form, inputs, originalText);
-            } else {
-                throw new Error(result.message || 'Failed to send email');
-            }
-        })
-        .catch((error) => {
-            console.error('Contact form error:', error);
-            showErrorMessage(submitButton, statusMsg);
-        });
-    });
-}
-
-function showSuccessMessage(submitButton, statusMsg, form, inputs, originalText) {
-    if (submitButton) {
-        submitButton.innerHTML = '<i class="fas fa-check"></i> Message Sent!';
-        submitButton.classList.add('success');
-        submitButton.disabled = false;
-            }
-            if (statusMsg) {
-        statusMsg.textContent = 'Your message has been sent successfully! I will get back to you soon.';
-                statusMsg.classList.remove('hidden', 'error');
-                statusMsg.classList.add('success');
-            }
-            
-            // Reset form and clear validation
-            form.reset();
-            inputs.forEach(input => {
-                input.classList.remove('error', 'valid', 'touched');
-                const errorMsg = input.parentElement.querySelector('.error-message');
-                if (errorMsg) errorMsg.remove();
-            });
-            
-    // Reset button after 5 seconds
-            setTimeout(() => {
-        if (submitButton && originalText) {
-            submitButton.innerHTML = originalText;
-            submitButton.classList.remove('success');
-                }
-                if (statusMsg) {
-                    statusMsg.classList.add('hidden');
-                }
-    }, 5000);
-}
-
-function showErrorMessage(submitButton, statusMsg, customMessage) {
-    if (submitButton) {
-        submitButton.disabled = false;
-        submitButton.innerHTML = 'Send Message';
-    }
-    if (statusMsg) {
-        statusMsg.textContent = customMessage || 'Failed to send message. Please try again or contact me directly at bilaldrsngl@gmail.com';
-        statusMsg.classList.remove('hidden', 'success');
-        statusMsg.classList.add('error');
-    }
-}
-
-document.addEventListener('DOMContentLoaded', function() {
-    // Update theme icon (theme already applied in initializeTheme above)
-    const themeIcon = document.getElementById('theme-icon');
-    const html = document.documentElement;
-    if (themeIcon && html.classList.contains('dark')) {
-        themeIcon.className = 'fas fa-sun text-base';
-    } else if (themeIcon) {
-        themeIcon.className = 'fas fa-moon text-base';
-    }
-    
-    // Theme toggle button - remove inline onclick handler and use addEventListener
-    const themeToggleBtn = document.getElementById('theme-toggle');
-    if (themeToggleBtn) {
-        // Remove inline onclick and use addEventListener
-        themeToggleBtn.removeAttribute('onclick');
-        themeToggleBtn.addEventListener('click', toggleTheme);
-    }
-    
-    initializeWelcomeScreen();
-    initializeInteractiveBackground();
-    initializeMouseTrail();
-    initializeScrollProgress();
-    initializeBackToTop();
-    initializeScrollIndicator();
-    
-    // Initialize projects with error handling
-    try {
-        initializeProjects();
-    } catch (error) {
-        console.error('Error initializing projects:', error);
-        const container = document.getElementById('projects-container');
-        if (container) {
-            container.innerHTML = `
-                <div class="col-span-full text-center py-8">
-                    <i class="fas fa-exclamation-triangle text-4xl text-red-400 mb-3"></i>
-                    <p class="text-gray-600 dark:text-gray-400">Error loading projects. Please refresh the page.</p>
-                </div>
-            `;
-        }
-    }
-    
-    initializeCertificates();
-    initializeNavigation();
-    initializeContactForm();
-    initializeFooter();
-    initializeScrollEffects();
-    initializeTypingEffect();
-    initializeSectionReveal();
-    initializeBlobAnimation();
+document.querySelectorAll('[data-open]').forEach((button) => button.addEventListener('click', () => {
+  const gallery = galleries[button.dataset.open];
+  slides = gallery.count;
+  $('#viewer-title').textContent = gallery.title[lang];
+  track.replaceChildren(...Array.from({ length: slides }, (_, i) => {
+    const link = document.createElement('a');
+    const image = new Image(...gallery.size);
+    link.href = `${gallery.folder}/${i + 1}.webp`;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    image.loading = i ? 'lazy' : 'eager';
+    image.alt = `${gallery.title[lang]}, ${t('image', i + 1, slides)}`;
+    image.src = link.href;
+    link.append(image);
+    return link;
+  }));
+  $('#points').replaceChildren(...gallery.points[lang].map((text) => {
+    const item = document.createElement('li');
+    item.textContent = text;
+    return item;
+  }));
+  viewer.showModal();
+  viewer.scrollTop = 0;
+  track.scrollLeft = 0;
+  updateCount();
+  beep([392, 523]);
+}));
+track.addEventListener('scroll', updateCount, { passive: true });
+$('#prev').addEventListener('click', () => go(-1));
+$('#next').addEventListener('click', () => go(1));
+$('#close').addEventListener('click', () => viewer.close());
+viewer.addEventListener('click', (event) => { if (event.target === viewer) viewer.close(); });
+viewer.addEventListener('keydown', (event) => {
+  if (event.key === 'ArrowLeft') { event.preventDefault(); go(-1); }
+  if (event.key === 'ArrowRight') { event.preventDefault(); go(1); }
 });
 
+/* ---------- Contact form ---------- */
 
-// Initialize Projects
-function initializeProjects() {
-    const container = document.getElementById('projects-container');
-    if (!container) {
-        console.error('Projects container not found!');
-        return;
-    }
-
-    // Clear container first
-    container.innerHTML = '';
-
-    // Check if projects array exists and has items
-    if (!projects || !Array.isArray(projects) || projects.length === 0) {
-        container.innerHTML = `
-            <div class="col-span-full text-center py-8 px-4">
-                <i class="fas fa-folder-open text-4xl text-gray-400 dark:text-gray-600 mb-3"></i>
-                <p class="text-gray-600 dark:text-gray-400">No projects available at the moment.</p>
-            </div>
-        `;
-        return;
-    }
-
-    // Ensure container is visible on mobile
-    container.style.display = 'grid';
-    container.style.visibility = 'visible';
-    container.style.opacity = '1';
-
-    projects.forEach(project => {
-        const projectDiv = document.createElement('div');
-        projectDiv.className = 'project-card project-card-modern modern-card gradient-card rounded-xl shadow-xl overflow-hidden hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-3 hover:scale-105';
-        // Ensure card is visible
-        projectDiv.style.display = 'block';
-        projectDiv.style.visibility = 'visible';
-        projectDiv.style.opacity = '1';
-        
-        let linksHtml = '';
-        if (project.githubUrl) {
-            linksHtml += `<a href="${project.githubUrl}" target="_blank" rel="noopener noreferrer" class="project-link flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-primary-500 to-primary-600 dark:from-primary-600 dark:to-primary-700 text-white rounded-lg font-medium hover:from-primary-600 hover:to-primary-700 dark:hover:from-primary-500 dark:hover:to-primary-600 transition-all duration-200 shadow-md hover:shadow-lg transform hover:scale-105">
-                <i class="fab fa-github"></i>
-                <span>GitHub</span>
-            </a>`;
-        }
-        if (project.liveUrl) {
-            linksHtml += `<a href="${project.liveUrl}" target="_blank" rel="noopener noreferrer" class="project-link flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-primary-500 to-primary-600 dark:from-primary-600 dark:to-primary-700 text-white rounded-lg font-medium hover:from-primary-600 hover:to-primary-700 dark:hover:from-primary-500 dark:hover:to-primary-600 transition-all duration-200 shadow-md hover:shadow-lg transform hover:scale-105">
-                <i class="fas fa-external-link-alt"></i>
-                <span>Live Demo</span>
-            </a>`;
-        }
-
-        // Fotoğraf carousel varsa özel header oluştur
-        let headerHtml = '';
-        if (project.hasCarousel && project.images && project.images.length > 0) {
-            const imagesHtml = project.images.map((img, idx) => 
-                `<div class="project-carousel-slide ${idx === 0 ? 'active' : ''}" data-slide="${idx}">
-                    <img ${idx === 0 ? 'src' : 'data-src'}="${img}" loading="lazy" alt="${project.title} - Screenshot ${idx + 1}" class="w-full h-full object-cover">
-                </div>`
-            ).join('');
-            
-            headerHtml = `
-                <div class="project-header project-carousel-container h-64 bg-gradient-to-br from-primary-500 via-primary-600 to-primary-700 dark:from-primary-600 dark:via-primary-700 dark:to-primary-800 relative overflow-hidden">
-                    <div class="project-carousel-wrapper h-full w-full relative">
-                        ${imagesHtml}
-            </div>
-                    ${project.images.length > 1 ? `
-                        <div class="project-carousel-controls absolute bottom-4 left-1/2 transform -translate-x-1/2 flex gap-2 z-20">
-                            ${project.images.map((_, idx) => 
-                                `<button class="carousel-dot ${idx === 0 ? 'active' : ''} w-2 h-2 rounded-full bg-white/50 hover:bg-white transition-all duration-300" data-slide="${idx}" aria-label="Go to slide ${idx + 1}"></button>`
-                            ).join('')}
-                        </div>
-                        <button class="carousel-prev absolute left-2 top-1/2 transform -translate-y-1/2 bg-white/20 hover:bg-white/30 text-white p-2 rounded-full transition-all duration-300 z-20" aria-label="Previous slide">
-                            <i class="fas fa-chevron-left"></i>
-                        </button>
-                        <button class="carousel-next absolute right-2 top-1/2 transform -translate-y-1/2 bg-white/20 hover:bg-white/30 text-white p-2 rounded-full transition-all duration-300 z-20" aria-label="Next slide">
-                            <i class="fas fa-chevron-right"></i>
-                        </button>
-                    ` : ''}
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent pointer-events-none"></div>
-                </div>
-            `;
-        } else {
-            headerHtml = `
-                <div class="project-header h-48 bg-gradient-to-br from-primary-500 via-primary-600 to-primary-700 dark:from-primary-600 dark:via-primary-700 dark:to-primary-800 flex items-center justify-center relative overflow-hidden">
-                    <div class="absolute inset-0 bg-black/10 dark:bg-black/20"></div>
-                    <div class="text-white text-6xl font-bold relative z-10 drop-shadow-lg">${project.title.charAt(0)}</div>
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
-                </div>
-            `;
-        }
-        
-        const subtitleHtml = project.subtitle ? `<p class="text-sm text-primary-600 dark:text-primary-400 mb-2 font-medium">${project.subtitle}</p>` : '';
-        
-        // Kısa açıklama kullan
-        const displayDescription = project.shortDescription || project.description || '';
-        
-        // Modal için full description formatla
-        let formattedFullDescription = '';
-        if (project.hasModal && project.fullDescription) {
-            const descriptionLines = project.fullDescription.split('\n').filter(line => line.trim());
-            let inList = false;
-            
-            descriptionLines.forEach((line, index) => {
-                const trimmed = line.trim();
-                if (!trimmed) return;
-                
-                if (trimmed.endsWith(':')) {
-                    if (inList) {
-                        formattedFullDescription += '</ul>';
-                        inList = false;
-                    }
-                    formattedFullDescription += `<p class="font-semibold text-gray-900 dark:text-white mb-2 mt-3">${trimmed}</p>`;
-                }
-                else if (trimmed.startsWith('-') || trimmed.startsWith('•') || 
-                         (index > 0 && descriptionLines[index - 1].trim().endsWith(':'))) {
-                    if (!inList) {
-                        formattedFullDescription += '<ul class="list-disc list-inside space-y-1 mb-2 ml-4">';
-                        inList = true;
-                    }
-                    const listItem = trimmed.replace(/^[-•]\s*/, '');
-                    formattedFullDescription += `<li class="text-gray-600 dark:text-gray-300">${listItem}</li>`;
-                }
-                else {
-                    if (inList) {
-                        formattedFullDescription += '</ul>';
-                        inList = false;
-                    }
-                    formattedFullDescription += `<p class="mb-2 text-gray-600 dark:text-gray-300">${trimmed}</p>`;
-                }
-            });
-            
-            if (inList) {
-                formattedFullDescription += '</ul>';
-            }
-        }
-        
-        
-        // Önizle butonu için modal HTML'i (büyük modal)
-        const modalId = `project-modal-${project.id}`;
-        let modalHtml = '';
-        if (project.hasModal && project.images && project.images.length > 0) {
-            const modalImagesHtml = project.images.map((img, idx) => 
-                `<div class="modal-carousel-slide ${idx === 0 ? 'active' : ''}" data-slide="${idx}">
-                    <img ${idx === 0 ? 'src' : 'data-src'}="${img}" loading="lazy" alt="${project.title} - Screenshot ${idx + 1}" class="w-full h-full object-contain">
-                </div>`
-            ).join('');
-            
-            modalHtml = `
-                <div id="${modalId}" class="project-modal fixed inset-0 bg-black/90 dark:bg-black/95 backdrop-blur-sm z-[10000] hidden items-center justify-center p-4" style="position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important; width: 100vw !important; height: 100vh !important;">
-                    <div class="project-modal-content bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-[95vw] max-w-[95vw] h-[95vh] max-h-[95vh] overflow-hidden flex flex-col" style="width: 95vw !important; max-width: 95vw !important; height: 95vh !important; max-height: 95vh !important;">
-                        <div class="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
-                            <div>
-                                <h3 class="text-3xl font-bold text-gray-900 dark:text-white">${project.title}</h3>
-                                ${subtitleHtml}
-                            </div>
-                            <button class="modal-close text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white text-2xl p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-all" aria-label="Close modal">
-                                <i class="fas fa-times"></i>
-                            </button>
-                        </div>
-                        <div class="flex-1 overflow-y-auto p-6">
-                            <div class="grid lg:grid-cols-2 gap-8">
-                                <div class="modal-carousel-container h-[500px] lg:h-[600px] bg-gray-100 dark:bg-gray-800 rounded-xl overflow-hidden relative shadow-lg">
-                                    <div class="modal-carousel-wrapper h-full w-full relative">
-                                        ${modalImagesHtml}
-                                    </div>
-                                    ${project.images.length > 1 ? `
-                                        <div class="modal-carousel-controls absolute bottom-4 left-1/2 transform -translate-x-1/2 flex gap-2 z-20">
-                                            ${project.images.map((_, idx) => 
-                                                `<button class="modal-carousel-dot ${idx === 0 ? 'active' : ''} w-2 h-2 rounded-full bg-white/50 hover:bg-white transition-all duration-300" data-slide="${idx}" aria-label="Go to slide ${idx + 1}"></button>`
-                                            ).join('')}
-                                        </div>
-                                        <button class="modal-carousel-prev absolute left-4 top-1/2 transform -translate-y-1/2 bg-white/90 dark:bg-gray-700/90 hover:bg-white dark:hover:bg-gray-700 text-gray-900 dark:text-white p-3 rounded-full transition-all z-20 shadow-lg" aria-label="Previous slide">
-                                            <i class="fas fa-chevron-left"></i>
-                                        </button>
-                                        <button class="modal-carousel-next absolute right-4 top-1/2 transform -translate-y-1/2 bg-white/90 dark:bg-gray-700/90 hover:bg-white dark:hover:bg-gray-700 text-gray-900 dark:text-white p-3 rounded-full transition-all z-20 shadow-lg" aria-label="Next slide">
-                                            <i class="fas fa-chevron-right"></i>
-                                        </button>
-                                    ` : ''}
-                                </div>
-                                <div class="space-y-6">
-                                    <div>
-                                        <h4 class="text-2xl font-semibold text-gray-900 dark:text-white mb-4">Description</h4>
-                                        <div class="text-gray-700 dark:text-gray-300 text-base leading-relaxed max-h-[400px] overflow-y-auto pr-2">
-                                            ${formattedFullDescription || displayDescription}
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <h4 class="text-2xl font-semibold text-gray-900 dark:text-white mb-4">Technologies</h4>
-                                        <div class="flex flex-wrap gap-3">
-                                            ${project.technologies.map(tech => 
-                                                `<span class="px-4 py-2 bg-gradient-to-r from-primary-500/20 to-primary-600/20 dark:from-primary-400/30 dark:to-primary-500/30 text-primary-700 dark:text-primary-300 border border-primary-300 dark:border-primary-600 rounded-lg text-sm font-medium">${tech}</span>`
-                                            ).join('')}
-                                        </div>
-                                    </div>
-                                    ${linksHtml ? `
-                                        <div class="flex gap-4 pt-2">
-                                            ${linksHtml}
-                                        </div>
-                                    ` : ''}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `;
-        }
-
-        projectDiv.innerHTML = `
-            ${headerHtml}
-            <div class="p-6 project-content relative">
-                <h3 class="text-2xl font-semibold text-gray-900 dark:text-white mb-1">${project.title}</h3>
-                ${subtitleHtml}
-                <p class="text-gray-600 dark:text-gray-300 mb-4 leading-relaxed text-sm line-clamp-3">${displayDescription}</p>
-                <div class="flex flex-wrap gap-2 mb-4">
-                    ${project.technologies.map(tech => 
-                        `<span class="tech-badge px-3 py-1 bg-gradient-to-r from-primary-500/20 to-primary-600/20 dark:from-primary-400/30 dark:to-primary-500/30 text-primary-700 dark:text-primary-300 border border-primary-300 dark:border-primary-600 rounded-full text-sm font-medium hover:from-primary-500/30 hover:to-primary-600/30 dark:hover:from-primary-400/40 dark:hover:to-primary-500/40 transition-all duration-200">${tech}</span>`
-                    ).join('')}
-                </div>
-                <div class="flex flex-wrap gap-4">
-                    ${project.hasModal ? `
-                        <button class="preview-btn bg-gradient-to-r from-primary-500 to-primary-600 dark:from-primary-600 dark:to-primary-700 text-white px-6 py-3 rounded-lg font-semibold shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300 flex items-center gap-2" data-modal="${modalId}">
-                            <i class="fas fa-eye"></i>
-                            <span>View Details</span>
-                        </button>
-                    ` : ''}
-                    ${linksHtml}
-                </div>
-            </div>
-        `;
-        // Ensure project card is visible before appending
-        projectDiv.style.minHeight = '400px';
-        container.appendChild(projectDiv);
-        
-        // Force reflow to ensure visibility
-        void projectDiv.offsetHeight;
-        
-        // Modal'ı body'ye ekle (proje kartından bağımsız olarak tüm ekrana yayılsın)
-        if (project.hasModal && modalHtml) {
-            const modalWrapper = document.createElement('div');
-            modalWrapper.innerHTML = modalHtml.trim();
-            const modalElement = modalWrapper.firstElementChild;
-            if (modalElement) {
-                document.body.appendChild(modalElement);
-            }
-        }
-        
-        // Carousel varsa initialize et (otomatik geçiş YOK - sadece manuel)
-        if (project.hasCarousel && project.images && project.images.length > 1) {
-            initializeProjectCarousel(projectDiv, project.images.length, false); // false = otomatik geçiş yok
-        }
-        
-        // Büyük modal'ı initialize et
-        if (project.hasModal) {
-            initializeProjectModal(projectDiv, project.id, project.images ? project.images.length : 0);
-        }
+const form = $('#form');
+const checks = {
+  name: (value) => value ? '' : 'needName',
+  email: (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ? '' : 'needEmail',
+  message: (value) => value ? '' : 'needMessage'
+};
+function check(name) {
+  const field = form.elements[name];
+  const problem = checks[name](field.value.trim());
+  field.setAttribute('aria-invalid', problem !== '');
+  $(`#${name}-error`).textContent = problem ? t(problem) : '';
+  return !problem;
+}
+for (const name of Object.keys(checks)) {
+  form.elements[name].addEventListener('input', () => {
+    if (form.elements[name].getAttribute('aria-invalid') === 'true') check(name);
+  });
+}
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const status = $('#status');
+  const bad = Object.keys(checks).filter((name) => !check(name));
+  if (bad.length) { form.elements[bad[0]].focus(); return; }
+  const button = form.querySelector('button');
+  const value = (name) => form.elements[name].value.trim();
+  button.disabled = true;
+  status.textContent = t('sending');
+  try {
+    const response = await fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        access_key: '2c077938-46fb-4d74-8300-4ca789ab87ab',
+        subject: `Portfolio Contact Form: ${value('name')}`,
+        from_name: value('name'),
+        name: value('name'),
+        email: value('email'), // used as the reply-to address
+        message: value('message')
+      })
     });
-    
-    // Force reflow to ensure visibility on mobile
-    void container.offsetHeight;
-    
-}
+    const result = await response.json();
+    if (!response.ok || !result.success) throw new Error(result.message);
+    form.reset();
+    status.textContent = t('sent');
+    beep([523, 659, 784]);
+  } catch (error) {
+    status.textContent = t('failed');
+  } finally {
+    button.disabled = false;
+  }
+});
 
-// Load a slide's image the first time it is needed (slides keep their URL in data-src)
-function loadSlideImage(slide) {
-    const img = slide && slide.querySelector('img[data-src]');
-    if (img) {
-        img.src = img.dataset.src;
-        img.removeAttribute('data-src');
-    }
-}
-
-// Project Carousel Initialization
-function initializeProjectCarousel(projectCard, totalSlides, autoSlide = true) {
-    const carouselContainer = projectCard.querySelector('.project-carousel-container');
-    if (!carouselContainer) return;
-    
-    const slides = carouselContainer.querySelectorAll('.project-carousel-slide');
-    const dots = carouselContainer.querySelectorAll('.carousel-dot');
-    const prevBtn = carouselContainer.querySelector('.carousel-prev');
-    const nextBtn = carouselContainer.querySelector('.carousel-next');
-    
-    let currentSlide = 0;
-    let autoSlideInterval;
-    
-    function showSlide(index) {
-        loadSlideImage(slides[index]);
-        // Slide'ları gizle
-        slides.forEach((slide, idx) => {
-            slide.classList.remove('active');
-            if (idx === index) {
-                slide.classList.add('active');
-            }
-        });
-        
-        // Dot'ları güncelle
-        dots.forEach((dot, idx) => {
-            dot.classList.remove('active');
-            if (idx === index) {
-                dot.classList.add('active');
-            }
-        });
-        
-        currentSlide = index;
-    }
-    
-    function nextSlide() {
-        const next = (currentSlide + 1) % totalSlides;
-        showSlide(next);
-        loadSlideImage(slides[(next + 1) % totalSlides]);
-    }
-    
-    function prevSlide() {
-        const prev = (currentSlide - 1 + totalSlides) % totalSlides;
-        showSlide(prev);
-    }
-    
-    function startAutoSlide() {
-        if (autoSlide) {
-            autoSlideInterval = setInterval(nextSlide, 3000); // 3 saniyede bir geçiş
-        }
-    }
-    
-    function stopAutoSlide() {
-        if (autoSlideInterval) {
-            clearInterval(autoSlideInterval);
-        }
-    }
-    
-    // Event listeners - Click and Touch support for mobile
-    const handleNext = (e) => {
-        if (e) {
-            e.preventDefault();
-            e.stopPropagation();
-        }
-        if (autoSlide) {
-            stopAutoSlide();
-            nextSlide();
-            startAutoSlide();
-        } else {
-            nextSlide();
-        }
-    };
-    
-    const handlePrev = (e) => {
-        if (e) {
-            e.preventDefault();
-            e.stopPropagation();
-        }
-        if (autoSlide) {
-            stopAutoSlide();
-            prevSlide();
-            startAutoSlide();
-        } else {
-            prevSlide();
-        }
-    };
-    
-    if (nextBtn) {
-        nextBtn.addEventListener('click', handleNext);
-    }
-    
-    if (prevBtn) {
-        prevBtn.addEventListener('click', handlePrev);
-    }
-    
-    // Dot'lara tıklama - Click and Touch support
-    dots.forEach((dot, index) => {
-        const handleDotClick = (e) => {
-            if (e) {
-                e.preventDefault();
-                e.stopPropagation();
-            }
-            if (autoSlide) {
-                stopAutoSlide();
-                showSlide(index);
-                startAutoSlide();
-            } else {
-                showSlide(index);
-            }
-        };
-        dot.addEventListener('click', handleDotClick);
-    });
-    
-    // Mouse hover'da durdur (sadece auto slide aktifse)
-    if (autoSlide) {
-        carouselContainer.addEventListener('mouseenter', stopAutoSlide);
-        carouselContainer.addEventListener('mouseleave', startAutoSlide);
-    }
-    
-    // İlk slide'ı göster
-    showSlide(0);
-    // Auto slide'ı başlat (eğer aktifse)
-    if (autoSlide) {
-        startAutoSlide();
-    }
-}
-
-
-// Project Modal Initialization (Büyük Modal - Önizle butonuna tıklayınca açılır)
-function initializeProjectModal(projectCard, projectId, totalSlides) {
-    const previewBtn = projectCard.querySelector('.preview-btn');
-    const modal = document.getElementById(`project-modal-${projectId}`);
-    if (!modal) {
-        console.warn(`Modal not found for project ${projectId}`);
-        return;
-    }
-    if (!previewBtn) {
-        console.warn(`Preview button not found for project ${projectId}`);
-        return;
-    }
-    
-    const closeBtn = modal.querySelector('.modal-close');
-    const modalContent = modal.querySelector('.project-modal-content');
-    
-    const openModal = () => {
-        
-        // Modal'ı göster - tüm ekranı kapla
-        modal.style.position = 'fixed';
-        modal.style.top = '0';
-        modal.style.left = '0';
-        modal.style.right = '0';
-        modal.style.bottom = '0';
-        modal.style.width = '100vw';
-        modal.style.height = '100vh';
-        modal.style.zIndex = '10000';
-        modal.style.display = 'flex';
-        modal.classList.remove('hidden');
-        document.body.style.overflow = 'hidden';
-        
-        // İlk başta çok küçük başlat (dosya açılır gibi - scale 0.3)
-        modalContent.style.transform = 'scale(0.3)';
-        modalContent.style.opacity = '0';
-        modalContent.style.transition = 'none';
-        modalContent.style.width = '95vw';
-        modalContent.style.maxWidth = '95vw';
-        modalContent.style.height = '95vh';
-        modalContent.style.maxHeight = '95vh';
-        
-        void modalContent.offsetHeight;
-        
-        setTimeout(() => {
-            modalContent.style.transition = 'transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.6s ease-out';
-            modalContent.style.transform = 'scale(1)';
-            modalContent.style.opacity = '1';
-        }, 50);
-        
-        // Modal carousel'i initialize et
-        if (totalSlides > 1) {
-            setTimeout(() => {
-                initializeModalCarousel(modal, totalSlides);
-            }, 200);
-        }
-    };
-    
-    const closeModal = () => {
-        // Küçülme animasyonu
-        modalContent.style.transition = 'transform 0.3s ease-in, opacity 0.3s ease-in';
-        modalContent.style.transform = 'scale(0.7)';
-        modalContent.style.opacity = '0';
-        
-        setTimeout(() => {
-            modal.style.display = 'none';
-            modal.classList.add('hidden');
-            document.body.style.overflow = '';
-            // Reset styles
-            modalContent.style.transform = '';
-            modalContent.style.opacity = '';
-            modalContent.style.transition = '';
-        }, 300);
-    };
-    
-    // Preview butonuna tıklama - Click and Touch support for mobile
-    const handlePreviewClick = (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        openModal();
-    };
-    previewBtn.addEventListener('click', handlePreviewClick);
-    
-    // Modal kapatma
-    if (closeBtn) {
-        closeBtn.addEventListener('click', closeModal);
-    }
-    
-    // Modal dışına tıklayınca kapat (modal backdrop'una tıklayınca)
-    modal.addEventListener('click', (e) => {
-        // Eğer tıklama modal backdrop'una (siyah arka plan) ise kapat
-        if (e.target === modal || e.target.classList.contains('project-modal')) {
-            closeModal();
-        }
-    });
-    
-    // Modal içeriğine tıklayınca kapanmasın
-    modalContent.addEventListener('click', (e) => {
-        e.stopPropagation();
-    });
-    
-    // ESC tuşu ile kapat
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
-            closeModal();
-        }
-    });
-}
-
-// Modal Carousel Initialization (sadece manuel kontrol)
-function initializeModalCarousel(modal, totalSlides) {
-    const carouselContainer = modal.querySelector('.modal-carousel-container');
-    // Runs on every open, but the listeners must only be added once
-    if (!carouselContainer || carouselContainer.dataset.initialized) return;
-    carouselContainer.dataset.initialized = 'true';
-    
-    const slides = carouselContainer.querySelectorAll('.modal-carousel-slide');
-    const dots = carouselContainer.querySelectorAll('.modal-carousel-dot');
-    const prevBtn = carouselContainer.querySelector('.modal-carousel-prev');
-    const nextBtn = carouselContainer.querySelector('.modal-carousel-next');
-    
-    let currentSlide = 0;
-    
-    function showSlide(index) {
-        loadSlideImage(slides[index]);
-        slides.forEach((slide, idx) => {
-            slide.classList.remove('active');
-            if (idx === index) {
-                slide.classList.add('active');
-            }
-        });
-        
-        dots.forEach((dot, idx) => {
-            dot.classList.remove('active');
-            if (idx === index) {
-                dot.classList.add('active');
-            }
-        });
-        
-        currentSlide = index;
-    }
-    
-    function nextSlide() {
-        const next = (currentSlide + 1) % totalSlides;
-        showSlide(next);
-        loadSlideImage(slides[(next + 1) % totalSlides]);
-    }
-    
-    function prevSlide() {
-        const prev = (currentSlide - 1 + totalSlides) % totalSlides;
-        showSlide(prev);
-    }
-    
-    // Event listeners - Click and Touch support for mobile
-    const handleNext = (e) => {
-        if (e) {
-            e.preventDefault();
-            e.stopPropagation();
-        }
-        nextSlide();
-    };
-    
-    const handlePrev = (e) => {
-        if (e) {
-            e.preventDefault();
-            e.stopPropagation();
-        }
-        prevSlide();
-    };
-    
-    if (nextBtn) {
-        nextBtn.addEventListener('click', handleNext);
-    }
-    
-    if (prevBtn) {
-        prevBtn.addEventListener('click', handlePrev);
-    }
-    
-    dots.forEach((dot, index) => {
-        const handleDotClick = (e) => {
-            if (e) {
-                e.preventDefault();
-                e.stopPropagation();
-            }
-            showSlide(index);
-        };
-        dot.addEventListener('click', handleDotClick);
-    });
-    
-    // Klavye ile kontrol
-    const handleKeyDown = (e) => {
-        if (!modal.classList.contains('hidden')) {
-            if (e.key === 'ArrowRight') {
-                nextSlide();
-            } else if (e.key === 'ArrowLeft') {
-                prevSlide();
-            }
-        }
-    };
-    
-    document.addEventListener('keydown', handleKeyDown);
-    
-    showSlide(0);
-}
-
-// Navigation Functions
-window.scrollToSection = function(sectionId) {
-    const element = document.getElementById(sectionId);
-    if (element) {
-        element.scrollIntoView({ behavior: 'smooth' });
-    }
-}
-
-// Mobile menu functions removed - menu is now always visible horizontally
-
-// Initialize Navigation Scroll Effect
-function initializeNavigation() {
-    const navbar = document.getElementById('navbar');
-    const navLinks = document.querySelectorAll('.nav-link');
-    
-    function updateNavbar() {
-        const isDark = document.documentElement.classList.contains('dark');
-        if (window.scrollY > 50) {
-            navbar.classList.remove('bg-transparent', 'py-4');
-            if (isDark) {
-                navbar.classList.add('bg-black', 'shadow-lg', 'py-2');
-            } else {
-                navbar.classList.add('bg-white', 'shadow-lg', 'py-2');
-            }
-        } else {
-            navbar.classList.add('bg-transparent', 'py-4');
-            navbar.classList.remove('bg-white', 'bg-black', 'shadow-lg', 'py-2');
-        }
-    }
-    
-    function updateActiveSection() {
-        const sections = ['home', 'about', 'cv', 'projects', 'contact'];
-        const scrollPosition = window.scrollY + 100;
-        
-        sections.forEach(sectionId => {
-            const section = document.getElementById(sectionId);
-            const link = document.querySelector(`.nav-link[data-section="${sectionId}"]`);
-            
-                if (section && link) {
-                    const { offsetTop, offsetHeight } = section;
-                    if (scrollPosition >= offsetTop && scrollPosition < offsetTop + offsetHeight) {
-                        navLinks.forEach(l => {
-                            l.classList.remove('active', 'text-primary-600', 'dark:text-primary-400', 'font-semibold');
-                        });
-                        link.classList.add('active', 'text-primary-600', 'dark:text-primary-400', 'font-semibold');
-                    }
-                }
-        });
-    }
-    
-    const updateOnScroll = throttle(() => {
-        updateNavbar();
-        updateActiveSection();
-    }, 100);
-    
-    window.addEventListener('scroll', updateOnScroll, { passive: true });
-    
-    updateNavbar();
-    updateActiveSection();
-}
-
-
-// Initialize Footer
-function initializeFooter() {
-    const yearElement = document.getElementById('current-year');
-    if (yearElement) {
-        yearElement.textContent = new Date().getFullYear();
-    }
-}
-
-// CV Preview Toggle
-function toggleCVPreview() {
-    const cvPreview = document.getElementById('cv-preview');
-    const cvPlaceholder = document.getElementById('cv-placeholder');
-    const btn = document.getElementById('view-cv-btn');
-    const cvObject = document.getElementById('cv-object');
-    
-    if (cvPreview && cvPlaceholder) {
-        if (cvPreview.classList.contains('hidden')) {
-            // Show CV preview
-            cvPreview.classList.remove('hidden');
-            cvPlaceholder.classList.add('hidden');
-            // Load PDF if not already loaded
-            if (cvObject && (!cvObject.data || cvObject.data === '')) {
-                cvObject.data = 'cv/CV.pdf#toolbar=1&navpanes=1&scrollbar=1';
-            }
-            // Scroll to CV preview
-            setTimeout(() => {
-                cvPreview.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            }, 100);
-            // Update button text
-            if (btn) {
-                const icon = btn.querySelector('.view-cv-icon');
-                const text = btn.querySelector('.view-cv-text');
-                if (icon) icon.className = 'fas fa-eye-slash view-cv-icon';
-                if (text) text.textContent = 'Hide CV';
-            }
-        } else {
-            // Hide CV preview
-            cvPreview.classList.add('hidden');
-            cvPlaceholder.classList.remove('hidden');
-            // Update button text
-            if (btn) {
-                const icon = btn.querySelector('.view-cv-icon');
-                const text = btn.querySelector('.view-cv-text');
-                if (icon) icon.className = 'fas fa-eye view-cv-icon';
-                if (text) text.textContent = 'View CV';
-            }
-        }
-    }
-}
-
-window.toggleCVPreview = toggleCVPreview;
-
-// Initialize Certificates (Similar to Projects)
-function initializeCertificates() {
-    const container = document.getElementById('certificates-container');
-    if (!container) return;
-
-    if (certificates.length === 0) {
-        container.innerHTML = `
-            <div class="col-span-full text-center py-8">
-                <i class="fas fa-certificate text-4xl text-gray-400 dark:text-gray-600 mb-3"></i>
-                <p class="text-gray-600 dark:text-gray-400">Certificates will be displayed here.</p>
-            </div>
-        `;
-        return;
-    }
-
-    certificates.forEach(certificate => {
-        const certDiv = document.createElement('div');
-        certDiv.className = 'project-card project-card-modern modern-card gradient-card rounded-xl shadow-xl overflow-hidden hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-3 hover:scale-105';
-        
-        // Icon instead of image
-        const icon = certificate.icon || 'fas fa-certificate';
-        const headerHtml = `
-            <div class="project-header h-48 bg-gradient-to-br from-primary-500 via-primary-600 to-primary-700 dark:from-primary-600 dark:via-primary-700 dark:to-primary-800 flex items-center justify-center relative overflow-hidden">
-                <div class="absolute inset-0 bg-black/10 dark:bg-black/20"></div>
-                <i class="${icon} text-white text-7xl relative z-10 drop-shadow-lg"></i>
-                <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
-            </div>
-        `;
-        
-        certDiv.innerHTML = `
-            ${headerHtml}
-            <div class="p-6">
-                <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">${certificate.title}</h3>
-                <button class="certificate-preview-btn w-full px-4 py-2 bg-gradient-to-r from-primary-500 to-primary-600 dark:from-primary-600 dark:to-primary-700 text-white rounded-lg font-medium hover:from-primary-600 hover:to-primary-700 dark:hover:from-primary-500 dark:hover:to-primary-600 transition-all duration-200 shadow-md hover:shadow-lg transform hover:scale-105" data-cert-id="${certificate.id}">
-                    <i class="fas fa-eye mr-2"></i>Preview
-                </button>
-            </div>
-        `;
-        
-        container.appendChild(certDiv);
-        
-        // Initialize certificate modal (no hover preview, no carousel on card)
-        initializeCertificateModal(certDiv, certificate);
-    });
-}
-
-// Initialize Certificate Modal (Click)
-function initializeCertificateModal(certCard, certificate) {
-    const previewBtn = certCard.querySelector('.certificate-preview-btn');
-    if (!previewBtn) return;
-    
-    const modalId = `certificate-modal-${certificate.id}`;
-    
-    previewBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        
-        // Check if modal already exists
-        let modal = document.getElementById(modalId);
-        
-        if (!modal) {
-            // Create modal
-            const modalWrapper = document.createElement('div');
-            
-            // Format full description
-            let formattedDescription = '';
-            if (certificate.fullDescription) {
-                const lines = certificate.fullDescription.split('\n').filter(line => line.trim());
-                formattedDescription = '<div class="space-y-3">';
-                lines.forEach(line => {
-                    const trimmed = line.trim();
-                    if (!trimmed) return;
-                    
-                    if (trimmed.includes(':') && !trimmed.startsWith('-') && !trimmed.startsWith('•')) {
-                        const parts = trimmed.split(':');
-                        if (parts.length === 2) {
-                            formattedDescription += `<p class="text-base"><span class="font-semibold text-primary-600 dark:text-primary-400">${parts[0]}:</span> <span class="text-gray-700 dark:text-gray-300">${parts[1].trim()}</span></p>`;
-                        } else {
-                            formattedDescription += `<p class="text-lg font-semibold text-gray-900 dark:text-white mb-2">${trimmed}</p>`;
-                        }
-                    } else if (trimmed.startsWith('-') || trimmed.startsWith('•')) {
-                        const item = trimmed.replace(/^[-•]\s*/, '');
-                        formattedDescription += `<p class="text-base text-gray-700 dark:text-gray-300 ml-4">• ${item}</p>`;
-                    } else {
-                        formattedDescription += `<p class="text-base text-gray-700 dark:text-gray-300">${trimmed}</p>`;
-                    }
-                });
-                formattedDescription += '</div>';
-            }
-            
-            // Image carousel for modal
-            let imageHtml = '';
-            if (certificate.hasCarousel && certificate.images && certificate.images.length > 0) {
-                const modalImagesHtml = certificate.images.map((img, idx) => 
-                    `<div class="modal-carousel-slide ${idx === 0 ? 'active' : ''}" data-slide="${idx}">
-                        <img ${idx === 0 ? 'src' : 'data-src'}="${img}" loading="lazy" alt="${certificate.title} - Image ${idx + 1}" class="w-full h-full object-contain">
-                    </div>`
-                ).join('');
-                
-                imageHtml = `
-                    <div class="modal-carousel-container h-[500px] lg:h-[600px] bg-gray-100 dark:bg-gray-800 rounded-xl overflow-hidden relative shadow-lg">
-                        <div class="modal-carousel-wrapper h-full w-full relative">
-                            ${modalImagesHtml}
-                        </div>
-                        ${certificate.images.length > 1 ? `
-                            <div class="modal-carousel-controls absolute bottom-4 left-1/2 transform -translate-x-1/2 flex gap-2 z-20">
-                                ${certificate.images.map((_, idx) => 
-                                    `<button class="modal-carousel-dot ${idx === 0 ? 'active' : ''} w-2 h-2 rounded-full bg-white/50 hover:bg-white transition-all duration-300" data-slide="${idx}" aria-label="Go to slide ${idx + 1}"></button>`
-                                ).join('')}
-                            </div>
-                            <button class="modal-carousel-prev absolute left-4 top-1/2 transform -translate-y-1/2 bg-white/90 dark:bg-gray-700/90 hover:bg-white dark:hover:bg-gray-700 text-gray-900 dark:text-white p-3 rounded-full transition-all z-20 shadow-lg" aria-label="Previous slide">
-                                <i class="fas fa-chevron-left"></i>
-                            </button>
-                            <button class="modal-carousel-next absolute right-4 top-1/2 transform -translate-y-1/2 bg-white/90 dark:bg-gray-700/90 hover:bg-white dark:hover:bg-gray-700 text-gray-900 dark:text-white p-3 rounded-full transition-all z-20 shadow-lg" aria-label="Next slide">
-                                <i class="fas fa-chevron-right"></i>
-                            </button>
-                        ` : ''}
-                    </div>
-                `;
-            } else if (certificate.image) {
-                imageHtml = `
-                    <div class="mb-6">
-                        <img src="${certificate.image}" alt="${certificate.title}" class="w-full h-auto rounded-xl shadow-lg object-contain border-2 border-gray-200 dark:border-gray-700">
-                    </div>
-                `;
-            }
-            
-            modalWrapper.innerHTML = `
-                <div id="${modalId}" class="project-modal fixed inset-0 bg-black/90 dark:bg-black/95 backdrop-blur-sm z-[10000] hidden items-center justify-center p-4" style="position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important; width: 100vw !important; height: 100vh !important;">
-                    <div class="project-modal-content bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-[95vw] max-w-[95vw] h-[95vh] max-h-[95vh] overflow-hidden flex flex-col" style="width: 95vw !important; max-width: 95vw !important; height: 95vh !important; max-height: 95vh !important;">
-                        <div class="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 flex-shrink-0">
-                            <div>
-                                <h3 class="text-3xl font-bold text-gray-900 dark:text-white">${certificate.title}</h3>
-                                ${certificate.subtitle ? `<p class="text-lg text-primary-600 dark:text-primary-400 mt-1">${certificate.subtitle}</p>` : ''}
-                            </div>
-                            <button class="modal-close text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white text-2xl p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-all" aria-label="Close modal">
-                                <i class="fas fa-times"></i>
-                            </button>
-                        </div>
-                        <div class="flex-1 overflow-y-auto p-6">
-                            <div class="grid lg:grid-cols-2 gap-8 max-w-6xl mx-auto">
-                                <div class="space-y-4">
-                                    ${imageHtml}
-                                </div>
-                                <div class="space-y-6">
-                                    <div>
-                                        <h4 class="text-2xl font-semibold text-gray-900 dark:text-white mb-4">Details</h4>
-                                        <div class="space-y-3 text-base leading-relaxed">
-                                            <p><span class="font-semibold text-gray-900 dark:text-white">Organization:</span> <span class="text-primary-600 dark:text-primary-400">${certificate.issuer}</span></p>
-                                            <p><span class="font-semibold text-gray-900 dark:text-white">Date:</span> <span class="text-gray-700 dark:text-gray-300">${certificate.date}</span></p>
-                                            ${certificate.issueDate ? `<p><span class="font-semibold text-gray-900 dark:text-white">Issue Date:</span> <span class="text-gray-700 dark:text-gray-300">${certificate.issueDate}</span></p>` : ''}
-                                            ${certificate.credentialId ? `<p><span class="font-semibold text-gray-900 dark:text-white">Verification ID:</span> <span class="text-gray-700 dark:text-gray-300 font-mono">${certificate.credentialId}</span></p>` : ''}
-                                        </div>
-                                    </div>
-                                    ${certificate.description ? `
-                                    <div>
-                                        <h4 class="text-2xl font-semibold text-gray-900 dark:text-white mb-4">Description</h4>
-                                        <p class="text-base text-gray-700 dark:text-gray-300 leading-relaxed">${certificate.description}</p>
-                                    </div>
-                                    ` : ''}
-                                    ${formattedDescription ? `
-                                    <div>
-                                        <h4 class="text-2xl font-semibold text-gray-900 dark:text-white mb-4">Full Details</h4>
-                                        <div class="text-base text-gray-700 dark:text-gray-300 leading-relaxed max-h-[400px] overflow-y-auto pr-2">
-                                            ${formattedDescription}
-                                        </div>
-                                    </div>
-                                    ` : ''}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `;
-            
-            modal = modalWrapper.firstElementChild;
-            document.body.appendChild(modal);
-            
-            // Close handlers (added once, when the modal is created)
-            const content = modal.querySelector('.project-modal-content');
-            const closeModal = () => {
-                content.style.transition = 'transform 0.3s ease-in, opacity 0.3s ease-in';
-                content.style.transform = 'scale(0.7)';
-                content.style.opacity = '0';
-                
-                setTimeout(() => {
-                    modal.classList.add('hidden');
-                    modal.style.display = 'none';
-                    document.body.style.overflow = '';
-                }, 300);
-            };
-            
-            modal.querySelector('.modal-close').addEventListener('click', closeModal);
-            modal.addEventListener('click', (e) => {
-                if (e.target === modal) closeModal();
-            });
-            document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
-            });
-        }
-        
-        // Open modal (similar to project modal)
-        const modalContent = modal.querySelector('.project-modal-content');
-        
-        modal.style.display = 'flex';
-        modal.classList.remove('hidden');
-        document.body.style.overflow = 'hidden';
-        
-        modalContent.style.transform = 'scale(0.3)';
-        modalContent.style.opacity = '0';
-        modalContent.style.transition = 'none';
-        
-        void modalContent.offsetHeight;
-        
-        setTimeout(() => {
-            modalContent.style.transition = 'transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.6s ease-out';
-            modalContent.style.transform = 'scale(1)';
-            modalContent.style.opacity = '1';
-        }, 50);
-        
-        // Initialize modal carousel if has multiple images
-        if (certificate.hasCarousel && certificate.images && certificate.images.length > 1) {
-            setTimeout(() => {
-                initializeModalCarousel(modal, certificate.images.length);
-            }, 200);
-        }
-    });
-}
-
-// Toggle Certificates Preview (Small area)
-function toggleCertificatesPreview() {
-    const preview = document.getElementById('certificates-preview');
-    if (!preview) return;
-    
-    if (preview.classList.contains('hidden')) {
-        preview.classList.remove('hidden');
-        setTimeout(() => {
-            preview.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }, 100);
-    } else {
-        preview.classList.add('hidden');
-    }
-}
-
-window.toggleCertificatesPreview = toggleCertificatesPreview;
-window.openCertificatesModal = toggleCertificatesPreview; // Alias for button onclick
-
-function initializeScrollEffects() {
-    // Intersection Observer for scroll animations
-    const observerOptions = {
-        threshold: 0.15,
-        rootMargin: '0px 0px -100px 0px'
-    };
-    
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('visible');
-                observer.unobserve(entry.target);
-            }
-        });
-    }, observerOptions);
-    
-        const animatedElements = document.querySelectorAll('section:not(#home) > div, .project-card, .card-hover');
-    animatedElements.forEach((el, index) => {
-            if (el.classList.contains('fade-in') || el.classList.contains('slide-in-left') || el.classList.contains('slide-in-right') || el.classList.contains('scale-in')) {
-                return;
-            }
-        
-            const delay = Math.min(index * 0.05, 0.3);
-            el.style.transitionDelay = `${delay}s`;
-            
-        if (el.classList.contains('project-card')) {
-            el.classList.add('fade-in');
-        } else if (index % 2 === 0) {
-            el.classList.add('slide-in-left');
-        } else {
-            el.classList.add('slide-in-right');
-        }
-        
-        observer.observe(el);
-    });
-}
-
-
-function initializeSectionReveal() {
-    const sections = document.querySelectorAll('section:not(#home)');
-    if (sections.length === 0) return;
-    
-    const sectionObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('revealed');
-                entry.target.style.opacity = '1';
-                entry.target.style.transform = 'translateY(0)';
-                sectionObserver.unobserve(entry.target);
-            }
-        });
-    }, { threshold: 0.1, rootMargin: '0px 0px -100px 0px' });
-    
-    sections.forEach(section => {
-        if (!section.classList.contains('revealed')) {
-            section.style.opacity = '0';
-            section.style.transform = 'translateY(30px)';
-            section.style.transition = 'opacity 0.6s ease-out, transform 0.6s ease-out';
-            sectionObserver.observe(section);
-        }
-    });
-}
-
-// Blob Animasyonları - Scroll ile hareket eden blob'lar
-function initializeBlobAnimation() {
-    const blobs = document.querySelectorAll('.blob');
-    if (blobs.length === 0) return;
-    
-    let currentScroll = 0;
-    let requestId;
-    
-    const initialPositions = [
-        { x: -4, y: 0 },
-        { x: -4, y: 0 },
-        { x: 20, y: -8 },
-        { x: 20, y: -8 },
-    ];
-    
-    let scrollTicking = false;
-    const handleScroll = () => {
-        if (scrollTicking) return;
-        scrollTicking = true;
-        
-        requestAnimationFrame(() => {
-            const newScroll = window.pageYOffset;
-            currentScroll = newScroll;
-            
-            blobs.forEach((blob, index) => {
-                const initialPos = initialPositions[index] || { x: 0, y: 0 };
-                
-                // Reduced movement for better performance
-                const xOffset = Math.sin(newScroll / 150 + index * 0.5) * 200;
-                const yOffset = Math.cos(newScroll / 150 + index * 0.5) * 30;
-                
-                const x = initialPos.x + xOffset;
-                const y = initialPos.y + yOffset;
-                
-                blob.style.transform = `translate(${x}px, ${y}px)`;
-                blob.style.transition = 'transform 1.4s ease-out';
-            });
-            
-            scrollTicking = false;
-        });
-    };
-    
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll(); // İlk çalıştırma
-}
-
-// Initialize Welcome Screen
-function initializeWelcomeScreen() {
-    const welcomeScreen = document.getElementById('welcome-screen');
-    const welcomeText = document.getElementById('welcome-text');
-    
-    if (!welcomeScreen || !welcomeText) return;
-    
-    // Add active class to body for blur effect
-    document.body.classList.add('welcome-active');
-    welcomeScreen.classList.add('active');
-    
-    // Split text into letters
-    const text = welcomeText.textContent;
-    welcomeText.innerHTML = '';
-    text.split('').forEach((char, index) => {
-        const span = document.createElement('span');
-        span.className = 'letter';
-        span.textContent = char === ' ' ? '\u00A0' : char;
-        span.style.transitionDelay = `${index * 0.02}s`;
-        welcomeText.appendChild(span);
-    });
-    
-    // Show welcome text after a brief delay
-                        setTimeout(() => {
-        welcomeText.classList.add('show');
-    }, 100);
-    
-    // After 2 seconds, explode letters into particles
-                            setTimeout(() => {
-        explodeTextToParticles(welcomeText, welcomeScreen);
-    }, 2000);
-}
-
-function explodeTextToParticles(textElement, screenElement) {
-    const letters = textElement.querySelectorAll('.letter');
-    const canvas = document.getElementById('interactive-bg');
-    
-    // Wait for particles to be ready
-    const checkParticles = setInterval(() => {
-        if (particles && particles.length > 0 && canvas) {
-            clearInterval(checkParticles);
-            performExplosion(letters, canvas, textElement, screenElement);
-        }
-    }, 100);
-    
-    // Fallback: if particles not ready after 3 seconds, just fade out
-                        setTimeout(() => {
-        clearInterval(checkParticles);
-        if (!particles || particles.length === 0) {
-            textElement.classList.add('exploding');
-                            setTimeout(() => {
-                screenElement.classList.remove('active');
-                document.body.classList.remove('welcome-active');
-            }, 1000);
-        }
-    }, 3000);
-}
-
-function performExplosion(letters, canvas, textElement, screenElement) {
-    const rect = canvas.getBoundingClientRect();
-    
-    // Calculate target positions (random positions on canvas)
-    letters.forEach((letter, index) => {
-        const letterRect = letter.getBoundingClientRect();
-        const letterX = letterRect.left + letterRect.width / 2;
-        const letterY = letterRect.top + letterRect.height / 2;
-        
-        // Convert to canvas coordinates
-        const canvasX = letterX - rect.left;
-        const canvasY = letterY - rect.top;
-        
-        // Find nearest particle or create target position
-        let targetX, targetY;
-        if (particles.length > index) {
-            // Use existing particle position
-            targetX = particles[index].x;
-            targetY = particles[index].y;
-        } else {
-            // Random position on canvas
-            targetX = Math.random() * canvas.width;
-            targetY = Math.random() * canvas.height;
-        }
-        
-        // Calculate distance to travel
-        const dx = targetX - canvasX;
-        const dy = targetY - canvasY;
-        
-        // Set CSS variables for animation
-        letter.style.setProperty('--target-x', `${dx}px`);
-        letter.style.setProperty('--target-y', `${dy}px`);
-    });
-    
-    // Start explosion animation
-    textElement.classList.add('exploding');
-    
-    // Remove welcome screen after animation
-    setTimeout(() => {
-        screenElement.classList.remove('active');
-        document.body.classList.remove('welcome-active');
-    }, 1000);
-}
-
-
+applyTheme();
+applyLanguage();
+game.showHud();
