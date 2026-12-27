@@ -1,12 +1,11 @@
 /* The window around SNAKEE: menu, score, sounds and controls. */
-import { createGame } from './game.js?v=8';
-import { SKINS } from './models.js?v=8';
+import { createGame } from './game.js?v=9';
+import { SKINS } from './models.js?v=9';
 
 const TEXT = {
   en: {
-    play: 'Play', again: 'Play again', resume: 'Continue', menu: 'Menu', pause: 'Pause', sound: 'Sound', close: 'Close',
+    islands: 'Islands', endless: 'Endless', longer: 'Longer!', full: 'No room left!', filled: 'Island filled', islandsHow: 'Eat apples, reach the next island', endlessHow: 'Grow until there is no room to move', again: 'Play again', resume: 'Continue', menu: 'Menu', pause: 'Pause', sound: 'Sound', close: 'Close',
     paused: 'Paused', over: 'Game over', record: 'New record!', best: 'Best', score: 'Score', dash: 'Dash', bonus: 'bonus',
-    tag: 'Eat apples, grow, reach the next island',
     howKeys: 'Hold A or D (or the left and right arrows) to turn; the longer you hold, the more it turns. W or Space dashes, S slows down.', howTouch: 'Drag anywhere to choose the direction. Hold the dash button to speed up.',
     howBugs: 'Beetles hurt, but a dash squashes them.', skin: 'Snake', locked: (n) => `Opens at ${n} points`,
     meadow: 'Meadow', desert: 'Desert', snow: 'Snow', night: 'Night garden',
@@ -15,9 +14,8 @@ const TEXT = {
     skins: { sky: 'Sky', coral: 'Coral', tiger: 'Tiger', galaxy: 'Galaxy' }
   },
   tr: {
-    play: 'Oyna', again: 'Tekrar oyna', resume: 'Devam et', menu: 'Menü', pause: 'Duraklat', sound: 'Ses', close: 'Kapat',
+    islands: 'Adalar', endless: 'Sonsuz', longer: 'Uzadın!', full: 'Yer kalmadı!', filled: 'Ada doluluğu', islandsHow: 'Elmaları ye, sonraki adaya geç', endlessHow: 'Hareket edecek yer kalmayana dek uza', again: 'Tekrar oyna', resume: 'Devam et', menu: 'Menü', pause: 'Duraklat', sound: 'Ses', close: 'Kapat',
     paused: 'Duraklatıldı', over: 'Oyun bitti', record: 'Yeni rekor!', best: 'Rekor', score: 'Skor', dash: 'Hızlan', bonus: 'bonus',
-    tag: 'Elmaları ye, uza, sonraki adaya geç',
     howKeys: 'A ve D ya da sol ve sağ ok ile dönersin, ne kadar basarsan o kadar döner. W veya boşluk hızlandırır, S yavaşlatır.', howTouch: 'Yön için ekranda parmağını sürükle. Hızlan düğmesine basılı tutunca atağa geçersin.',
     howBugs: 'Böcekler can yakar, ama hızlanırken onları ezersin.', skin: 'Yılan', locked: (n) => `${n} puanda açılır`,
     meadow: 'Çayır', desert: 'Çöl', snow: 'Kar', night: 'Gece bahçesi',
@@ -67,8 +65,11 @@ export function openSnakee(dialog, site) {
     <div class="s-panel"></div>`;
   const $ = (selector) => dialog.querySelector(selector);
   const canvas = $('canvas'), panel = $('.s-panel'), stick = $('.s-stick'), combo = $('.s-combo'), arrow = $('.s-guide');
-  let record = Number(site.recall('snakee-best')) || 0;
-  let skin = SKINS.find((s) => s.id === site.recall('snakee-skin') && s.from <= record) || SKINS[0];
+  const KEYS_BEST = { islands: 'snakee-best', endless: 'snakee-best-endless' };
+  const records = { islands: Number(site.recall(KEYS_BEST.islands)) || 0, endless: Number(site.recall(KEYS_BEST.endless)) || 0 };
+  const record = () => Math.max(records.islands, records.endless); // opens snakes, whatever the mode
+  const modeOf = (state) => state.endless ? 'endless' : 'islands';
+  let skin = SKINS.find((s) => s.id === site.recall('snakee-skin') && s.from <= record()) || SKINS[0];
   const touch = matchMedia('(pointer: coarse)');
 
   /* ---------- What the game tells the page ---------- */
@@ -90,10 +91,10 @@ export function openSnakee(dialog, site) {
       music(state);
       if (state.mode === 'idle') return;
       write('.s-score', String(state.score));
-      write('.s-best', `${text('best')} ${Math.max(record, state.score)}`);
-      write('.s-hearts', [0, 1, 2].map((i) => `<span class="${i < state.hearts ? 'on' : ''}">${HEART}</span>`).join(''));
-      write('.s-world', `${state.level + 1}. ${text(state.themeId)}`);
-      write('.s-apples', Array.from({ length: state.goal }, (_, i) => `<i class="${i < state.eaten ? 'on' : ''}"></i>`).join(''));
+      write('.s-best', `${text('best')} ${Math.max(records[modeOf(state)], state.score)}`);
+      write('.s-hearts', state.endless ? `<span class="s-fill" style="--fill:${state.filled}%">${state.filled}%</span>` : [0, 1, 2].map((i) => `<span class="${i < state.hearts ? 'on' : ''}">${HEART}</span>`).join(''));
+      write('.s-world', state.endless ? text('endless') : `${state.level + 1}. ${text(state.themeId)}`);
+      write('.s-apples', state.endless ? `<b>${state.total}</b><i class="on"></i>` : Array.from({ length: state.goal }, (_, i) => `<i class="${i < state.eaten ? 'on' : ''}"></i>`).join(''));
       write('.s-powers', [state.shield ? 'shield' : '', state.magnet > 0 ? 'magnet' : '', state.star > 0 ? 'star' : ''].filter(Boolean)
         .map((type) => `<span class="${type}">${text(type)}${state[type] === true ? '' : ` ${Math.ceil(state[type])}`}</span>`).join(''));
       combo.hidden = state.combo < 2;
@@ -136,13 +137,14 @@ export function openSnakee(dialog, site) {
     },
     level({ level, theme }) {
       game.state.themeId = theme;
-      banner(text(theme), `${text('island')} ${level + 1}`);
+      if (game.state.endless) banner(text('endless'), text(theme));
+      else banner(text(theme), `${text('island')} ${level + 1}`);
     },
     pause() { showPause(); },
     over(state) {
-      const before = record, isRecord = state.score > record;
-      if (isRecord) { record = state.score; site.remember('snakee-best', record); }
-      const opened = SKINS.some((s) => s.from > before && s.from <= record);
+      const mode = modeOf(state), before = record(), isRecord = state.score > records[mode];
+      if (isRecord) { records[mode] = state.score; site.remember(KEYS_BEST[mode], state.score); }
+      const opened = SKINS.some((s) => s.from > before && s.from <= record());
       quiet(() => site.beep(isRecord ? [392, 523, 659, 784] : [330, 262, 196], 0.14));
       release();
       setTimeout(() => { if (game.state.mode === 'over') showOver(state, isRecord, opened); }, 900);
@@ -174,7 +176,7 @@ export function openSnakee(dialog, site) {
   }
   function skins() {
     return `<div class="s-skins" role="group" aria-label="${text('skin')}">${SKINS.map((s) => {
-      const locked = s.from > record;
+      const locked = s.from > record();
       return `<button type="button" data-skin="${s.id}" aria-pressed="${s === skin}" ${locked ? 'disabled' : ''} style="--a:${s.base};--b:${s.mark};--c:${s.belly}"><i></i><span>${locked ? text('locked')(s.from) : text('skins')[s.id]}</span></button>`;
     }).join('')}</div>`;
   }
@@ -182,9 +184,9 @@ export function openSnakee(dialog, site) {
     release();
     if (game.state.mode !== 'idle') game.demo();
     dialog.classList.add('idle');
-    show(`<h2 id="snake-title">SNAKEE</h2><p class="s-tag">${text('tag')}</p>
-      <button type="button" class="btn gold" data-do="play">${text('play')}</button>${skins()}
-      <p class="s-how">${text(touch.matches ? 'howTouch' : 'howKeys')} ${text('howBugs')}</p>${record ? `<p class="s-record">${text('best')} ${record}</p>` : ''}`);
+    show(`<h2 id="snake-title">SNAKEE</h2><div class="s-modes">${['islands', 'endless'].map((mode) => `<div><button type="button" class="btn ${mode === 'islands' ? 'gold' : 'blue'}" data-do="${mode}">${text(mode)}</button>
+      <p>${text(`${mode}How`)}</p>${records[mode] ? `<p class="s-record">${text('best')} ${records[mode]}</p>` : ''}</div>`).join('')}</div>${skins()}
+      <p class="s-how">${text(touch.matches ? 'howTouch' : 'howKeys')} ${text('howBugs')}</p>`);
   }
   function showPause() {
     release();
@@ -192,11 +194,11 @@ export function openSnakee(dialog, site) {
       <button type="button" class="btn" data-do="menu">${text('menu')}</button></div><p class="s-how">${text(touch.matches ? 'howTouch' : 'howKeys')} ${text('howBugs')}</p>`);
   }
   function showOver(state, isRecord, opened) {
-    show(`<h2>${text(isRecord ? 'record' : 'over')}</h2><p class="s-total">${state.score}</p>
+    show(`<h2>${text(isRecord ? 'record' : state.reason === 'full' ? 'full' : 'over')}</h2><p class="s-total">${state.score}</p>
       <dl><div><dt>${text('apples')}</dt><dd>${state.total}</dd></div><div><dt>${text('bugs')}</dt><dd>${state.squashed}</dd></div>
-      <div><dt>${text('combo')}</dt><dd>x${state.best}</dd></div><div><dt>${text('best')}</dt><dd>${record}</dd></div></dl>
-      ${opened ? `<p class="s-tag">${text('opened')}</p>` : ''}
-      <div class="row"><button type="button" class="btn gold" data-do="play">${text('again')}</button><button type="button" class="btn" data-do="menu">${text('menu')}</button></div>`);
+      <div><dt>${text(state.endless ? 'filled' : 'combo')}</dt><dd>${state.endless ? `${state.filled}%` : `x${state.best}`}</dd></div><div><dt>${text('best')}</dt><dd>${records[modeOf(state)]}</dd></div></dl>
+      ${isRecord && state.reason === 'full' ? `<p class="s-tag">${text('full')}</p>` : ''}${opened ? `<p class="s-tag">${text('opened')}</p>` : ''}
+      <div class="row"><button type="button" class="btn gold" data-do="again">${text('again')}</button><button type="button" class="btn" data-do="menu">${text('menu')}</button></div>`);
   }
   function hide() {
     panel.hidden = true;
@@ -210,7 +212,9 @@ export function openSnakee(dialog, site) {
   }
 
   const actions = {
-    play() { hide(); game.play(); },
+    islands() { hide(); game.play(); },
+    endless() { hide(); game.play(true); },
+    again() { hide(); game.play(game.state.endless); },
     resume() { hide(); game.resume(); },
     pause() { if (game.state.mode === 'play') game.pause(); else if (game.state.mode === 'pause') actions.resume(); },
     menu: showMenu,

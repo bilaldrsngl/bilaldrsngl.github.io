@@ -142,13 +142,14 @@ dialog::backdrop{background:rgb(11 16 26/.8)}
 .s-best,.s-world{display:inline-block;background:#17202e;color:#fff;padding:7px 11px;font-size:18px}
 .s-mid{text-align:center}
 .s-world{font-size:20px;color:var(--gold)}
-.s-apples{display:flex;gap:4px;justify-content:center;background:#17202e;padding:0 8px 9px;width:max-content;margin-inline:auto!important}
+.s-apples{display:flex;gap:4px;align-items:center;justify-content:center;background:#17202e;padding:0 8px 9px;width:max-content;margin-inline:auto!important}
 .s-apples i{width:10px;height:10px;background:#46546c}
 .s-apples i.on{background:#ff4d5a}
 .s-right{justify-self:end}
 .s-hearts{display:flex;gap:6px}
 .s-hearts svg{width:36px;height:32px;fill:#17202e;opacity:.45;shape-rendering:crispEdges;display:block}
 .s-hearts .on svg{fill:#ff3b5c;opacity:1;filter:drop-shadow(3px 3px 0 #17202e)}
+.s-fill{display:block;width:112px;padding:7px 0;text-align:center;font-size:20px;color:#17202e;border:4px solid #17202e;background:linear-gradient(90deg,var(--gold) var(--fill),#fff 0)}
 .s-powers{display:flex;flex-wrap:wrap;gap:6px;padding-top:8px}
 .s-powers span{font-size:17px;padding:6px 9px;border:3px solid #17202e;background:#ffd84a}
 .s-powers .shield{background:#8fe3ff}
@@ -187,8 +188,14 @@ dialog::backdrop{background:rgb(11 16 26/.8)}
 .s-panel h2{font-size:clamp(46px,7vw,68px)}
 .s-panel .row{justify-content:center}
 .s-tag{font-size:22px;line-height:1.25;text-wrap:balance}
+.s-modes{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%}
+.s-modes>div{display:grid;gap:10px;align-content:start}
+.s-modes .btn{width:100%;padding:0 8px;font-size:24px}
+.s-modes p{font-size:17px;line-height:1.2;text-wrap:balance}
+.btn.blue{background:#8fd0f5}
+.s-apples b{color:#fff;font-size:20px;font-weight:400;line-height:1}
 .s-how{font:16px/1.5 Atkinson,Verdana,sans-serif;text-wrap:pretty}
-.s-record{font-size:20px}
+.s-modes .s-record{color:#25643f}
 .s-total{font-size:76px;line-height:.9;color:#25643f}
 .s-panel dl{display:grid;grid-template-columns:1fr 1fr;gap:6px 28px;width:100%;font-size:20px}
 .s-panel dl div{display:flex;justify-content:space-between}
@@ -223,7 +230,7 @@ dialog::backdrop{background:rgb(11 16 26/.8)}
   .s-panel{padding:14px 18px;gap:10px;max-height:calc(100% - 20px);width:min(440px,60vw)}
   .s-panel h2{font-size:36px}
   .s-total{font-size:44px}
-  .s-tag{display:none}
+  .s-tag,.s-modes p:not(.s-record){display:none}
 }
 
 @media (max-width:720px){
