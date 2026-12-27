@@ -55,7 +55,7 @@ const messages = {
     needName: 'Write your name.', needEmail: 'Write an email address like name@example.com.', needMessage: 'Write a message.',
     sending: 'Sending...', sent: 'Message sent. Thank you, I will write back.', failed: 'The message was not sent. Try again, or use the Email link.',
     snakeLoading: 'Loading...', snakeFailed: 'The game could not start in this browser.',
-    image: (i, n) => `Image ${i} of ${n}`
+    more: 'Read more ...', less: 'Show less', image: (i, n) => `Image ${i} of ${n}`
   },
   tr: {
     title: 'Bilal Dursunoğlu | Bilgisayar Mühendisliği Öğrencisi',
@@ -65,7 +65,7 @@ const messages = {
     needName: 'Adını yaz.', needEmail: 'ad@ornek.com gibi bir e-posta adresi yaz.', needMessage: 'Bir mesaj yaz.',
     sending: 'Gönderiliyor...', sent: 'Mesajın ulaştı. Teşekkürler, sana döneceğim.', failed: 'Mesaj gönderilemedi. Tekrar dene ya da E-posta bağlantısını kullan.',
     snakeLoading: 'Yükleniyor...', snakeFailed: 'Oyun bu tarayıcıda başlatılamadı.',
-    image: (i, n) => `Görsel ${i} / ${n}`
+    more: 'Devamı ...', less: 'Kısalt', image: (i, n) => `Görsel ${i} / ${n}`
   }
 };
 
@@ -528,46 +528,7 @@ $('#lang').addEventListener('click', () => {
   game.showHud();
 });
 
-/* ---------- Project and certificate viewer ---------- */
-
-const galleries = {
-  memosphere: {
-    title: { en: 'MemoSphere Memory App', tr: 'MemoSphere Anı Uygulaması' }, folder: 'images/memosphere', count: 4, size: [810, 1710],
-    points: {
-      en: ['Photos pop up over their cities while the globe spins; tap a city to open its memories.', 'The nearest city is found on the phone. Location and device details are removed before anything is uploaded.', 'Shared worlds have owners, admins and members, and people join by invitation.', 'Likes, comments, follows, blocking and reporting are built in, in Turkish and English.', 'Built with Flutter, Riverpod and Firebase. Automated tests cover the app and the database security rules.', 'Still in development and not in the store yet. The screens show sample data.'],
-      tr: ['Dünya dönerken fotoğraflar şehirlerinin üstünde açılır, şehre dokununca oradaki anılar gelir.', 'En yakın şehir telefonda bulunur. Konum ve cihaz bilgileri yüklemeden önce silinir.', 'Ortak dünyalarda sahip, yönetici ve üye rolleri vardır, katılım davetle olur.', 'Beğeni, yorum, takip, engelleme ve şikâyet hazır. Türkçe ve İngilizce çalışır.', 'Flutter, Riverpod ve Firebase ile yazıldı. Otomatik testler uygulamayı ve veritabanı güvenlik kurallarını denetler.', 'Hâlâ geliştiriliyor, henüz mağazada değil. Ekranlarda örnek veri var.']
-    }
-  },
-  // The first four screens are from the till, the rest from the phone.
-  marketkasa: {
-    title: { en: 'Market Kasa Point of Sale', tr: 'Market Kasa Otomasyonu' }, folder: 'images/marketkasa', count: 8, size: (i) => (i < 4 ? [1700, 956] : [720, 1558]),
-    points: {
-      en: ['One tap on cash or card closes the sale. Carts can wait, and the last receipt can be corrected.', 'An unknown barcode does not stop the queue: link it to a product or save a new one on the spot.', 'Stock is tracked for the products in the store.', 'Everything is saved on the checkout PC first. Waiting records go to the cloud when the connection returns, and the latest change wins.', 'Cashiers and managers have separate permissions, and only managers see profit. Reports export to Excel.', 'On the phone: scan with the camera, change prices, and take and crop product photos.', '18 automatic checks run before every release. The interface is in Turkish, and the screens show sample data.'],
-      tr: ['Nakit ya da karta tek dokunuş satışı bitirir. Sepet bekletilir, son fiş sonradan düzeltilir.', 'Tanınmayan barkod sırayı durdurmaz: var olan ürüne bağlanır ya da ürün orada kaydedilir.', 'Marketteki ürünlerin stok takibi yapılır.', 'Her şey önce kasadaki bilgisayara yazılır. Bekleyen kayıtlar bağlantı gelince buluta gider, son yapılan değişiklik geçerli olur.', 'Kasiyer ve yöneticinin yetkileri ayrıdır, kârı sadece yöneticiler görür. Raporlar Excel’e aktarılır.', 'Telefonda: kamerayla barkod okutma, fiyat değiştirme, ürün fotoğrafı çekme ve kırpma.', 'Her sürümden önce 18 otomatik kontrol çalışır. Ekranlardaki veriler örnektir.']
-    }
-  },
-  bebi: {
-    title: { en: 'BeBi Event Ticketing', tr: 'BeBi Etkinlik Bilet Sistemi' }, folder: 'images/bebi', count: 8, size: [1600, 790],
-    points: {
-      en: ['Visitors search events, add tickets to a cart and pay.', 'Managers handle events and users in an admin panel and see sales by category.', 'Built from scratch with PHP and MySQL on the server and plain JavaScript in the browser.', 'Prepared statements block SQL injection, and passwords are stored hashed.'],
-      tr: ['Ziyaretçiler etkinlik arar, biletleri sepete ekler ve öder.', 'Yöneticiler panelden etkinlik ve kullanıcıları yönetir, satışları kategoriye göre görür.', 'Sunucuda PHP ve MySQL, tarayıcıda saf JavaScript ile sıfırdan yazıldı.', 'Hazırlanmış sorgular SQL enjeksiyonunu engeller, şifreler özetlenerek saklanır.']
-    }
-  },
-  cinegalaxy: {
-    title: { en: 'CineGalaxy Cinema System', tr: 'CineGalaxy Sinema Otomasyonu' }, folder: 'images/cinegalaxy', count: 9, size: [1600, 783],
-    points: {
-      en: ['Movies, halls, sessions, tickets and users are modeled from ER diagrams with one-to-many and many-to-many relations.', 'Transactions and concurrency control prevent double-booked seats.', 'Joins and grouping calculate revenue and seat occupancy.', 'The schema is normalized to keep data from repeating.'],
-      tr: ['Film, salon, seans, bilet ve kullanıcılar ER diyagramlarından bire çok ve çoka çok ilişkilerle modellendi.', 'Transaction ve eşzamanlılık kontrolü aynı koltuğun iki kez satılmasını önler.', 'Join ve gruplama sorguları geliri ve salon doluluğunu hesaplar.', 'Şema, veri tekrarını önlemek için normalize edildi.']
-    }
-  },
-  certificate: {
-    title: { en: 'Youthpass certificate', tr: 'Youthpass sertifikası' }, folder: 'images/certificate', count: 2, size: [1140, 1600],
-    points: {
-      en: ['Host: H2O - Associação de Jovens de Arrouquelas, Portugal.', '1 July to 30 August 2025, issued 7 September 2025.', 'Verification ID: CXSG-CY7G-9D4L-9T7U'],
-      tr: ['Ev sahibi: H2O - Associação de Jovens de Arrouquelas, Portekiz.', '1 Temmuz - 30 Ağustos 2025, veriliş tarihi 7 Eylül 2025.', 'Doğrulama kodu: CXSG-CY7G-9D4L-9T7U']
-    }
-  }
-};
+/* ---------- Project and certificate viewer (its texts are in projects.js) ---------- */
 
 const viewer = $('#viewer');
 const track = $('#track');
@@ -584,6 +545,21 @@ function go(step) {
   const i = Math.max(0, Math.min(slides - 1, current() + step));
   track.scrollTo({ left: i * track.clientWidth, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
 }
+const listItems = (texts) => texts.map((text) => {
+  const item = document.createElement('li');
+  item.textContent = text;
+  return item;
+});
+function showDetails(open) {
+  $('#details').hidden = !open;
+  $('#more').setAttribute('aria-expanded', open);
+  $('#more').textContent = t(open ? 'less' : 'more');
+}
+$('#more').addEventListener('click', () => {
+  const open = $('#details').hidden;
+  showDetails(open);
+  if (open) $('#more').scrollIntoView({ block: 'start', behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+});
 document.querySelectorAll('[data-open]').forEach((button) => button.addEventListener('click', () => {
   const gallery = galleries[button.dataset.open];
   slides = gallery.count;
@@ -600,11 +576,21 @@ document.querySelectorAll('[data-open]').forEach((button) => button.addEventList
     link.append(image);
     return link;
   }));
-  $('#points').replaceChildren(...gallery.points[lang].map((text) => {
-    const item = document.createElement('li');
-    item.textContent = text;
-    return item;
+  $('#intro').textContent = gallery.intro?.[lang] ?? '';
+  $('#intro').hidden = !gallery.intro;
+  $('#points').replaceChildren(...listItems(gallery.points?.[lang] ?? []));
+  $('#points').hidden = !gallery.points;
+  $('#details').replaceChildren(...(gallery.more?.[lang] ?? []).map(([heading, ...items]) => {
+    const part = document.createElement('div');
+    const title = document.createElement('h3');
+    const list = document.createElement('ul');
+    title.textContent = heading;
+    list.append(...listItems(items));
+    part.append(title, list);
+    return part;
   }));
+  $('#more').hidden = !gallery.more;
+  showDetails(false);
   viewer.showModal();
   viewer.scrollTop = 0;
   track.scrollLeft = 0;
