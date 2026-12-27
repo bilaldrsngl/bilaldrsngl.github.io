@@ -17,7 +17,7 @@
 <script>
 try { if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('night'); } catch (e) {}
 </script>
-<link rel="stylesheet" href="styles.css?v=11">
+<link rel="stylesheet" href="styles.css?v=12">
 </head>
 <body>
 <a class="skip" href="#projects" data-i18n="skip">Skip to projects</a>
@@ -27,7 +27,6 @@ try { if (localStorage.getItem('theme') === 'dark') document.documentElement.cla
     <a class="brand" href="#top">Bilal</a>
     <div class="links">
       <a href="#projects" data-i18n="navProjects">Projects</a>
-      <a href="#games" class="roomy" data-i18n="games">Games</a>
       <a href="#about" data-i18n="navAbout">About</a>
       <a href="#erasmus">Erasmus+</a>
       <a href="#contact" data-i18n="navContact">Contact</a>
@@ -56,6 +55,11 @@ try { if (localStorage.getItem('theme') === 'dark') document.documentElement.cla
       <a class="btn" href="#projects" data-i18n="seeProjects">See projects</a>
     </div>
     <p class="hud" id="hud" aria-live="polite"></p>
+    <!-- One button per game: a 14 x 14 pixel icon and the name that shows when it grows. -->
+    <div class="dock" role="group" data-i18n-label="games" aria-label="Games">
+      <button type="button" id="snake-open"><svg viewBox="0 0 14 14" aria-hidden="true"><path fill="#7fc95a" d="M0 0h14v1h-14zM0 1h9v1h-9zM11 1h3v1h-3zM0 2h1v1h-1zM6 2h2v1h-2zM12 2h2v1h-2zM7 3h1v1h-1zM12 3h2v1h-2zM7 4h2v1h-2zM11 4h3v1h-3zM7 5h7v1h-7zM0 6h1v1h-1zM6 6h8v1h-8zM0 7h2v1h-2zM5 7h9v1h-9zM0 8h2v1h-2zM5 8h4v1h-4zM12 8h2v1h-2zM0 9h2v1h-2zM5 9h3v1h-3zM13 9h1v1h-1zM0 10h2v1h-2zM10 10h1v1h-1zM13 10h1v1h-1zM0 11h3v1h-3zM9 11h3v1h-3zM0 12h4v1h-4zM8 12h4v1h-4zM0 13h14v1h-14z"/><path fill="#4d9ed6" d="M1 2h5v1h-5zM0 3h7v1h-7zM0 4h1v1h-1zM3 4h1v1h-1zM6 4h1v1h-1zM0 5h7v1h-7zM1 6h5v1h-5zM3 7h2v1h-2zM2 8h2v1h-2zM9 8h3v1h-3zM3 9h2v1h-2zM8 9h2v1h-2zM11 9h2v1h-2zM2 10h2v1h-2zM5 10h4v1h-4zM11 10h2v1h-2zM3 11h2v1h-2zM6 11h2v1h-2zM12 11h2v1h-2zM4 12h4v1h-4zM12 12h2v1h-2z"/><path fill="#2c6fb0" d="M2 7h1v1h-1zM4 8h1v1h-1zM2 9h1v1h-1zM10 9h1v1h-1zM4 10h1v1h-1zM9 10h1v1h-1zM5 11h1v1h-1zM8 11h1v1h-1z"/><path fill="#fff" d="M1 4h1v1h-1zM4 4h1v1h-1z"/><path fill="#17202e" d="M2 4h1v1h-1zM5 4h1v1h-1z"/><path fill="#ff3b4c" d="M9 1h2v1h-2zM8 2h4v1h-4zM8 3h4v1h-4zM9 4h2v1h-2z"/></svg><span>SNAKEE</span></button>
+      <button type="button" id="pixel-open"><svg viewBox="0 0 14 14" aria-hidden="true"><path fill="#ffb03a" d="M0 0h14v1h-14zM0 1h14v1h-14zM0 2h3v1h-3zM11 2h3v1h-3zM0 3h2v1h-2zM12 3h2v1h-2zM0 4h2v1h-2zM12 4h2v1h-2zM0 5h2v1h-2zM12 5h2v1h-2zM0 6h2v1h-2zM12 6h2v1h-2zM0 7h2v1h-2zM12 7h2v1h-2zM0 8h2v1h-2zM12 8h2v1h-2zM0 9h3v1h-3zM11 9h3v1h-3zM0 10h4v1h-4zM10 10h4v1h-4zM0 11h2v1h-2zM12 11h2v1h-2zM0 12h1v1h-1zM13 12h1v1h-1zM0 13h1v1h-1zM13 13h1v1h-1z"/><path fill="#3a2a20" d="M3 2h8v1h-8zM2 3h10v1h-10zM2 4h2v1h-2zM10 4h2v1h-2zM2 5h1v1h-1zM11 5h1v1h-1zM2 6h1v1h-1zM11 6h1v1h-1z"/><path fill="#e8b48f" d="M4 4h6v1h-6zM3 5h8v1h-8zM3 6h1v1h-1zM5 6h4v1h-4zM10 6h1v1h-1zM2 7h2v1h-2zM5 7h4v1h-4zM10 7h2v1h-2zM2 8h10v1h-10zM3 9h3v1h-3zM8 9h3v1h-3zM4 10h6v1h-6z"/><path fill="#17202e" d="M4 6h1v1h-1zM9 6h1v1h-1zM4 7h1v1h-1zM9 7h1v1h-1z"/><path fill="#b5624a" d="M6 9h2v1h-2z"/><path fill="#fff" d="M2 11h10v1h-10zM1 12h12v1h-12zM1 13h12v1h-12z"/></svg><span data-i18n="pixelName">Skill hunt</span></button>
+    </div>
   </div>
   <span class="pop" id="pop" aria-hidden="true"></span>
   <div class="pad" id="pad" hidden>
@@ -66,18 +70,6 @@ try { if (localStorage.getItem('theme') === 'dark') document.documentElement.cla
 
 <section class="projects" id="projects">
   <div class="wrap">
-  <aside class="games" id="games" aria-labelledby="games-title">
-    <h2 id="games-title" data-i18n="games">Games</h2>
-    <button type="button" class="game" id="snake-open">
-      <img src="images/games/snakee.webp" width="600" height="450" alt="">
-      <span><b>SNAKEE</b><span data-i18n="snakeText">3D snake, grown out of my Unity game</span></span>
-    </button>
-    <button type="button" class="game" id="pixel-open">
-      <img src="images/games/pixel.webp" width="600" height="450" alt="">
-      <span><b data-i18n="pixelName">Skill hunt</b><span data-i18n="pixelText">Hit the blocks, find my skills</span></span>
-    </button>
-  </aside>
-  <div class="list">
     <h2 data-i18n="projects">Projects</h2>
     <article class="level wide">
       <p class="tag"><span data-i18n="current">Current level</span><span data-i18n="building">In development</span></p>
@@ -118,7 +110,6 @@ try { if (localStorage.getItem('theme') === 'dark') document.documentElement.cla
         </div>
       </article>
     </div>
-  </div>
   </div>
 </section>
 
@@ -202,6 +193,6 @@ try { if (localStorage.getItem('theme') === 'dark') document.documentElement.cla
 
 <dialog id="snake" aria-label="SNAKEE"></dialog>
 
-<script src="script.js?v=10"></script>
+<script src="script.js?v=11"></script>
 </body>
 </html>
