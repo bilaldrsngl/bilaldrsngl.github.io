@@ -3,7 +3,7 @@ import * as THREE from '../vendor/three.js';
 import { RADIUS, THEMES, createWorld, glowTexture } from './world.js';
 import { Snake, SKINS, COLORS, createItem, createBug, discard } from './models.js';
 
-const TURN = 4.6, START_LENGTH = 3.2, GROW = 0.6, COMBO_TIME = 4.5;
+const TURN = 6.2, START_LENGTH = 3.2, GROW = 0.6, COMBO_TIME = 4.5;
 const EDGE = RADIUS - 1;
 const TIMES = { magnet: 9, star: 10 };
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -53,7 +53,12 @@ export function createGame(canvas, { emit, calm = false }) {
   const state = { mode: 'idle' };
   let path, travelled, bulges, items, bugs, clock = 0, shake = 0, zoom = 1;
   const focus = new THREE.Vector3();
-  const input = { x: 0, z: 0, dash: false };
+  // The snake keeps turning towards x, z after the key is let go; `held` tells whether it is still pressed.
+  const input = { x: 0, z: 0, held: false, dash: false };
+  function steer(x, z) {
+    Object.assign(input, { x, z, held: true });
+    state.stun = 0; // a new press always counts, also right after a bounce
+  }
 
   function enterWorld(level) {
     if (world) { scene.remove(world.group); world.dispose(); }
@@ -70,6 +75,7 @@ export function createGame(canvas, { emit, calm = false }) {
 
   function placeSnake() {
     state.angle = Math.PI / 2;
+    if (!input.held) input.x = input.z = 0;
     state.length = Math.min(state.length, 9);
     state.shown = state.length;
     path = Array.from({ length: 400 }, (_, i) => ({ x: -i * 0.1, z: 0 }));
@@ -234,7 +240,8 @@ export function createGame(canvas, { emit, calm = false }) {
     const dx = Math.sin(state.angle), dz = Math.cos(state.angle);
     const into = dx * nx + dz * nz;
     if (into < 0) state.angle = Math.atan2(dx - 2 * into * nx, dz - 2 * into * nz);
-    state.stun = 0.35;
+    state.stun = 0.3;
+    if (!input.held) input.x = input.z = 0;
     if (into < 0) hurt(kind);
   }
 
@@ -500,7 +507,8 @@ export function createGame(canvas, { emit, calm = false }) {
     const real = (now - last) / 1000;
     last = now;
     // Slow devices draw fewer pixels instead of dropping frames.
-    slow = clamp(slow + (real > 0.026 ? 1 : -0.5), 0, 60);
+    // Very long gaps mean the browser is holding the page back, not that drawing is slow.
+    if (real < 0.25) slow = clamp(slow + (real > 0.026 ? 1 : -0.5), 0, 60);
     if (slow === 60 && quality > 0.75) { quality = Math.max(0.75, quality - 0.35); slow = 0; width = 0; }
     let dt = clamp(real, 0, 0.1);
     if (state.mode !== 'pause') for (; dt > 0; dt -= 1 / 60) update(Math.min(dt, 1 / 60));
@@ -510,7 +518,7 @@ export function createGame(canvas, { emit, calm = false }) {
   }
 
   return {
-    state, input, update, draw,
+    state, input, steer, update, draw,
     dress(id) { state.skin = id; snake.dress(SKINS.find((s) => s.id === id)); },
     demo() { reset('idle'); },
     play() { reset('play'); emit('level', { level: 0, theme: theme.id }); },

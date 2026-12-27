@@ -29,7 +29,7 @@ const strings = {
     cineText: 'Bir sinemanın veri tarafı: film, salon, seans ve biletler normalize bir şemada. Transaction’lar aynı koltuğun iki kez satılmasını engelliyor.',
     level3: 'Bölüm 3', playable: 'Burada oynanır', snakeAlt: 'Uçan yeşil bir adada kırmızı elmaların peşindeki mavi 3D yılan', snakeCourse: 'Unity ile yaptığım 3D yılan oyunu',
     snakeText: 'Elmaları ye, uza, hızlanıp böcekleri ez ve dört uçan adayı gez: çayır, çöl, kar ve ışıldayan gece bahçesi. Unity oyunumun tarayıcı için genişletilmiş sürümü.',
-    snakePlay: 'SNAKEE oyna', code: 'Koduna bak',
+    snakePlay: 'SNAKEE oyna',
     photoAlt: 'Bilal, beyaz gömlekle Seine kıyısında, arkada Eyfel Kulesi', about: 'Oyuncu profili',
     aboutText: 'İngilizce Bilgisayar Mühendisliği okuyorum, projelerimi nesne yönelimli programlama üzerine kuruyorum. Sıradaki hedefim Unity ile oyun yapmak.',
     school: 'Okul', schoolText: 'Atatürk Üniversitesi, Erzurum, 2022’den beri', languages: 'Diller', languagesText: 'Türkçe (ana dil), İngilizce (B2)',
@@ -622,7 +622,7 @@ $('#snake-open').addEventListener('click', async () => {
   snakeDialog.showModal();
   try {
     if (!snakee) {
-      const { openSnakee } = await import('./snakee/ui.js?v=5');
+      const { openSnakee } = await import('./snakee/ui.js?v=6');
       snakee ??= openSnakee(snakeDialog, { lang: () => lang, soundOn: () => soundOn, toggleSound, beep, remember, recall });
     }
     if (snakeDialog.open) snakee.open();
