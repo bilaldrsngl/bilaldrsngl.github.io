@@ -1,9 +1,9 @@
 /* SNAKEE rules, camera and effects. The page around it lives in ui.js. */
 import * as THREE from '../vendor/three.js';
 import { RADIUS, THEMES, createWorld, glowTexture } from './world.js';
-import { Snake, SKINS, COLORS, createItem, createBug, discard } from './models.js?v=7';
+import { Snake, SKINS, COLORS, createItem, createBug, discard } from './models.js?v=8';
 
-const TURN = 6.2, START_LENGTH = 3.2, GROW = 0.6, COMBO_TIME = 4.5;
+const TURN = 6.2, KEY_TURN = 3.5, START_LENGTH = 3.2, GROW = 0.6, COMBO_TIME = 4.5;
 const EDGE = RADIUS - 1;
 const TIMES = { magnet: 9, star: 10 };
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -53,35 +53,16 @@ export function createGame(canvas, { emit, calm = false }) {
   const state = { mode: 'idle' };
   let path, travelled, bulges, items, bugs, clock = 0, shake = 0, zoom = 1;
   const focus = new THREE.Vector3();
-  // Touch steers gradually towards x, z, also after the finger is lifted; `held` tells whether it is still down.
-  const input = { x: 0, z: 0, held: false, dash: false };
+  // Touch: the snake turns towards x, z, also after the finger is lifted (`held` tells whether it is still down).
+  // Keys: `turn` is 1 for left and -1 for right while a key is down; the snake turns for as long as it is held.
+  const input = { x: 0, z: 0, held: false, turn: 0, brake: false, dash: false };
   function steer(x, z) {
     Object.assign(input, { x, z, held: true });
     state.stun = 0; // a new touch always counts, also right after a bounce
-    turns = [];
-    state.steps = false;
   }
-
-  // Keys work as in the classic game: every press is one sharp turn to that side.
-  // Turning back on itself needs a little distance after the last turn, so the body has room.
-  const ROOM = 0.8;
-  let turns = [], sinceTurn = ROOM, before = Math.PI / 2;
-  function turnTo(x, z) {
-    if (state.mode !== 'play') return;
-    input.x = input.z = 0;
-    state.stun = 0;
-    state.steps = true;
-    const last = turns.length ? turns[turns.length - 1] : { x: Math.sin(state.angle), z: Math.cos(state.angle) };
-    const along = last.x * x + last.z * z;
-    if (along > 0.99 || turns.length > 2) return;
-    // Straight back goes round in two turns, on the side with more room.
-    if (along < -0.8) turns.push(roomier(z, x) >= roomier(-z, -x) ? { x: z, z: x } : { x: -z, z: -x });
-    turns.push({ x, z });
-  }
-  function roomier(dx, dz) {
-    const x = path[0].x + dx * 1.4, z = path[0].z + dz * 1.4;
-    const gaps = [EDGE - Math.hypot(x, z), ...world.obstacles.map((o) => Math.hypot(o.x - x, o.z - z) - o.r), ...bodyPoints(2.4).map((p) => Math.hypot(p.x - x, p.z - z))];
-    return Math.min(...gaps);
+  function turnKey(turn) {
+    input.turn = turn;
+    if (turn) input.x = input.z = 0;
   }
 
   function enterWorld(level) {
@@ -98,9 +79,7 @@ export function createGame(canvas, { emit, calm = false }) {
   }
 
   function placeSnake() {
-    state.angle = state.look = before = Math.PI / 2;
-    turns = [];
-    sinceTurn = ROOM;
+    state.angle = Math.PI / 2;
     if (!input.held) input.x = input.z = 0;
     state.length = Math.min(state.length, 9);
     state.shown = state.length;
@@ -119,7 +98,7 @@ export function createGame(canvas, { emit, calm = false }) {
   function reset(mode) {
     Object.assign(state, {
       mode, level: 0, score: 0, hearts: 3, eaten: 0, total: 0, goal: 8, combo: 1, comboLeft: 0, energy: 1, dashing: false,
-      safe: 0, stun: 0, steps: false, magnet: 0, star: 0, shield: false, length: START_LENGTH, shown: START_LENGTH, changing: 0, squashed: 0, best: 1
+      safe: 0, stun: 0, magnet: 0, star: 0, shield: false, length: START_LENGTH, shown: START_LENGTH, changing: 0, squashed: 0, best: 1
     });
     items ??= [];
     bugs ??= [];
@@ -266,17 +245,6 @@ export function createGame(canvas, { emit, calm = false }) {
     const dx = Math.sin(state.angle), dz = Math.cos(state.angle);
     const into = dx * nx + dz * nz;
     if (into > -0.35) return; // only brushing past: slide along
-    if (state.steps) {
-      // Keep to the four directions: the one that leads away best, but not straight back.
-      const [x, z] = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([a, b]) => a * dx + b * dz > -0.8)
-        .sort((a, b) => b[0] * nx + b[1] * nz - a[0] * nx - a[1] * nz)[0];
-      state.angle = Math.atan2(x, z);
-      turns = [];
-      before = Math.atan2(dx, dz);
-      sinceTurn = 0;
-      hurt(kind);
-      return;
-    }
     state.angle = Math.atan2(dx - 2 * into * nx, dz - 2 * into * nz);
     state.stun = 0.3;
     if (!input.held) input.x = input.z = 0;
@@ -307,7 +275,7 @@ export function createGame(canvas, { emit, calm = false }) {
     return choice;
   }
 
-  const speed = () => (4.3 + Math.min(state.level * 0.35, 2.4)) * (state.dashing ? 1.75 : 1);
+  const speed = () => (4.3 + Math.min(state.level * 0.35, 2.4)) * (state.dashing ? 1.75 : input.brake && state.mode === 'play' ? 0.6 : 1);
 
   function moveSnake(dt) {
     const steering = Math.hypot(input.x, input.z) > 0.2;
@@ -317,16 +285,10 @@ export function createGame(canvas, { emit, calm = false }) {
     // After running dry the bar has to fill a little before the next dash.
     if (state.energy === 0) state.tired = true;
     if (state.energy > 0.2 || !input.dash) state.tired = false;
-    if (turns.length) {
-      const next = Math.atan2(turns[0].x, turns[0].z);
-      if (sinceTurn >= (Math.cos(next - before) < -0.5 ? ROOM : 0.25)) {
-        turns.shift();
-        before = state.angle;
-        state.angle = next;
-        sinceTurn = 0;
-      }
-    }
-    if (state.stun > 0) state.stun -= dt;
+    if (!auto && input.turn) {
+      state.angle += input.turn * KEY_TURN * (speed() / 4.3) ** 0.6 * dt;
+      state.stun = 0;
+    } else if (state.stun > 0) state.stun -= dt;
     else if (auto || steering) {
       const wish = auto ? pilot() : Math.atan2(input.x, input.z);
       const turn = TURN * (state.dashing ? 1.15 : 1) * dt;
@@ -351,8 +313,6 @@ export function createGame(canvas, { emit, calm = false }) {
       bounce(dx / d, dz / d, 'rock');
     }
     travelled += step;
-    sinceTurn += step;
-    state.look += wrap(state.angle - state.look) * Math.min(1, dt * 22);
     path.unshift(head);
     let total = 0;
     for (let i = 1; i < path.length; i++) {
@@ -477,7 +437,7 @@ export function createGame(canvas, { emit, calm = false }) {
         state.shown = Math.max(0.8, state.shown - dt * Math.max(8, state.length / 1.2));
       }
     }
-    snake.shape({ path, length: state.shown, travelled, angle: state.look, bulges, time: clock, near, shield: state.shield }, dt);
+    snake.shape({ path, length: state.shown, travelled, angle: state.angle, bulges, time: clock, near, shield: state.shield }, dt);
     snake.group.visible = state.mode !== 'play' || state.safe <= 0 || state.changing > 0 || Math.sin(state.safe * 26) > -0.4;
 
     for (let i = 0; i < PIECES; i++) {
@@ -567,7 +527,7 @@ export function createGame(canvas, { emit, calm = false }) {
   }
 
   return {
-    state, input, steer, turnTo, update, draw,
+    state, input, steer, turnKey, update, draw,
     dress(id) { state.skin = id; snake.dress(SKINS.find((s) => s.id === id)); },
     demo() { reset('idle'); },
     play() { reset('play'); emit('level', { level: 0, theme: theme.id }); },
