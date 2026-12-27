@@ -640,7 +640,7 @@ document.querySelectorAll('[data-game]').forEach((button) => button.addEventList
   const name = button.querySelector('span').textContent;
   frame.title = name;
   arcade.setAttribute('aria-label', name);
-  frame.src = `arcade/index.html?v=1&lang=${lang}&sound=${soundOn ? 1 : 0}#${button.dataset.game}`;
+  frame.src = `arcade/index.html?v=2&lang=${lang}&sound=${soundOn ? 1 : 0}#${button.dataset.game}`;
   frame.addEventListener('load', () => frame.focus());
   arcade.replaceChildren(frame);
   arcade.showModal();

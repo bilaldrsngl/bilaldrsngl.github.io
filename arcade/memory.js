@@ -1,10 +1,6 @@
 'use strict';
-/* Memory cards: four ways to play, two decks and three kinds of special pairs, with the site's hero cheering. */
+/* Memory cards: five ways to play, six decks (decks.js and the other games), pairs or triples, and three kinds of special pairs, with the site's hero cheering. */
 App.games.memory = (() => {
-  const PROJECTS = [
-    ['dunya', L('MemoSphere: globe', 'MemoSphere: dünya')], ['bilet', L('BeBi: tickets', 'BeBi: biletler')], ['film', L('CineGalaxy: films', 'CineGalaxy: filmler')], ['snakee', 'SNAKEE'], ['koltuk', L('CineGalaxy: hall', 'CineGalaxy: salon')], ['avi', L('Skill hunt', 'Yetenek avı')],
-    ['kesfet', L('MemoSphere: explore', 'MemoSphere: keşfet')], ['grafik', L('BeBi: charts', 'BeBi: analiz')], ['bufe', L('CineGalaxy: snacks', 'CineGalaxy: büfe')], ['fotograf', L('MemoSphere: photo', 'MemoSphere: fotoğraf')], ['analiz', L('CineGalaxy: charts', 'CineGalaxy: analiz')], ['panel', L('CineGalaxy: panel', 'CineGalaxy: panel')]
-  ].map(([id, name]) => ({ id, name, css: `url(img/${id}.webp)` }));
   // Pictures from the other two games, on a coloured ground.
   const pixel = (id, name, img, ground, zoom = 1) => {
     const n = Math.round(Math.max(img.width, img.height) * 1.5 / zoom), k = Math.max(1, Math.floor(160 / n));
@@ -17,29 +13,38 @@ App.games.memory = (() => {
     pixel('worm', L('Centipede', 'Kırkayak'), ART.worm, '#5a1d38'), pixel('tesla', L('Tesla tower', 'Şimşek kulesi'), art.IMG.tesla[3], '#e2b877'), pixel('moth', L('Moth', 'Güve'), ART.fighter, '#2b3f66'), pixel('archer', L('Archer', 'Okçu'), art.IMG.archer[3], '#a9bccd'),
     pixel('cactus', L('Cactus', 'Kaktüs'), art.cactus, '#f0c977'), pixel('wasp', L('Wasp', 'Yaban arısı'), ART.wasp, '#3f8f4c'), pixel('shell', L('Shell beetle', 'Zırhlı böcek'), ART.tank, '#e8b48f'), pixel('rock', L('Asteroid', 'Göktaşı'), ART.rock, '#10142e')
   ];
+  const deckOf = { ...Object.fromEntries(Object.entries(DECKS).map(([k, make]) => [k, () => make().map((d) => (d.full ? { id: d.id, name: d.name, css: `url(${d.img.toDataURL()})`, full: true } : pixel(d.id, d.name, d.img, d.ground, 1.25)))])), world: WORLD };
+  const made = {}; // Decks are drawn when first used.
   const icon = (rows) => sprite(rows, { outline: true });
   const SPECIAL = [
     pixel('+eye', L('Eye', 'Göz'), icon(['...bbbb', '.bbWWWW', 'bWWWBBB', 'WWWBBKK', 'bWWWBBB', '.bbWWWW', '...bbbb']), '#dcbcff'),
     pixel('+star', L('Star', 'Yıldız'), icon(['....Y', '....Y', '...YY', 'YYYYY', '.YYYY', '..YYY', '..YYY', '.YYOO', '.OO..']), '#2b3f66'),
     pixel('+swirl', L('Swirl', 'Girdap'), sprite(['..VVVVV..', '.VL...LV.', 'VL.VVV.LV', 'V.VL.LV.V', 'V.V.VLV.V', 'V.VL...V.', 'VL.VVVVV.', '.VL......', '..VVVVV..'], { mirror: false, outline: true }), '#8fe3ff')
   ];
-  const MODES = { solo: L('Classic', 'Klasik'), time: L('Time', 'Süreli'), robot: L('Robot', 'Robot'), duo: L('2 players', '2 kişi') };
+  const MODES = { solo: L('Classic', 'Klasik'), daily: L('Daily', 'Günlük'), time: L('Time', 'Süreli'), robot: L('Robot', 'Robot'), duo: L('2 players', '2 kişi') };
   const ABOUT = {
-    solo: L('Find all pairs in as few moves as you can.', 'Bütün eşleri en az hamleyle bul.'), time: L('Every pair adds seconds. Clear a board and a bigger one comes.', 'Her eş süre kazandırır. Masa bitince daha büyüğü gelir.'),
+    solo: L('Find all matches in as few moves as you can.', 'Bütün eşleri en az hamleyle bul.'), daily: L('One puzzle a day, the same for everyone. Your first try counts.', 'Her gün tek bulmaca, herkese aynı dizilim. İlk denemen sayılır.'), time: L('Every pair adds seconds. Clear a board and a bigger one comes.', 'Her eş süre kazandırır. Masa bitince daha büyüğü gelir.'),
     robot: L('Take turns with a robot that remembers cards too. A pair gives another turn.', 'Kartları aklında tutan robotla sırayla oyna. Eş bulan bir daha oynar.'), duo: L('Two people on one screen. A pair gives another turn.', 'Aynı ekranda iki kişi. Eş bulan bir daha oynar.')
   };
   const SIZES = { easy: [L('Easy', 'Kolay'), 6, 0], normal: [L('Normal', 'Orta'), 8, 1], hard: [L('Hard', 'Zor'), 12, 3] };
+  const TRIPLES = { easy: [4, 0], normal: [6, 1], hard: [8, 2] }; // Groups and special groups with three of a kind
   const MIND = { easy: .35, normal: .6, hard: .85 }; // How often the robot remembers a card it has seen
-  const ROUNDS = [[4, 0], [6, 0], [8, 1], [10, 2], [12, 3]];
+  const ROUNDS = [[4, 0], [6, 0], [8, 1], [10, 2], [12, 3]], ROUNDS3 = [[2, 0], [4, 0], [5, 0], [6, 1], [8, 2]];
+  const SHIFT = 4; // Moves between two swaps when the cards wander
   const QUESTION = '<svg viewBox="0 0 8 10" aria-hidden="true"><path d="M2 0h4v1h1v1h1v3H7v1H5v1H3V5h1V4h1V2H3v2H0V2h1V1h1zM3 8h2v2H3z"/></svg>';
   const ROBOT = sprite(['....K', '....R', '..KKK', '.KGGG', '.KGWW', '.KGCK', '.KGWW', '.KGGG', '..KKK', '.gKgg', 'g.Kgg', 'g.KgY', 'd.Kgg', '..KKK', '..gg.', '..gg.', '.KKK.']);
 
-  const saved = App.load('memory', { mode: 'solo', size: 'easy', deck: 'projects', best: {} });
-  let demo, cards = [], open = [], moves, found, streak, time, peek, busy, after, hints, scene, t = 0, heroes, fx, ground, clouds, turn, points, round, total, mind, think, world;
+  const saved = App.load('memory', { mode: 'solo', size: 'easy', deck: 'fruit', triple: false, moving: false, best: {}, days: {} });
+  if (!deckOf[saved.deck]) saved.deck = 'fruit'; // An older version had other decks.
+  let demo, cards = [], open = [], moves, found, streak, time, peek, busy, missed, shift, puzzle, after, hints, scene, t = 0, heroes, fx, ground, clouds, turn, points, round, total, mind, think;
 
   const versus = () => saved.mode === 'robot' || saved.mode === 'duo';
-  const pairs = () => cards.length / 2;
-  const shuffle = (list) => { for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; } return list; };
+  const need = () => (saved.triple && saved.mode !== 'daily' ? 3 : 2);
+  const groups = () => cards.length / need();
+  const day = (back = 0) => { const d = new Date(); d.setDate(d.getDate() - back); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  // The date gives the numbers, so everybody gets the same deck and places.
+  function seeded(text) { let s = 7; for (const ch of text) s = (s * 31 + ch.charCodeAt(0)) % 2147483647; const next = () => (s = s * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 9; i++) next(); return next; }
+  const shuffle = (list, random = Math.random) => { for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; } return list; };
   function reset(isDemo) {
     demo = isDemo; fx = Sparks(); moves = 0; streak = 0; hints = 2; turn = 0; points = [0, 0]; round = 0; total = 0; think = 0;
     time = saved.mode === 'time' && !demo ? 40 * 60 : 0;
@@ -47,22 +52,25 @@ App.games.memory = (() => {
     deal();
   }
   function deal() {
-    const [n, extra] = demo ? [6, 0] : saved.mode === 'time' ? ROUNDS[Math.min(round, 4)] : SIZES[saved.size].slice(1);
-    open = []; found = 0; busy = 0; after = null; mind = new Map(); peek = demo ? 0 : 60 + n * (saved.mode === 'time' ? 9 : 14);
-    if (saved.deck === 'world') world ||= WORLD();
-    const base = saved.deck === 'world' ? world : PROJECTS, some = demo || n < 12 ? shuffle([...base]) : base;
-    const deck = shuffle([...some.slice(0, n - extra), ...SPECIAL.slice(0, extra)].flatMap((c) => [c, c])), board = $('#board');
+    const daily = saved.mode === 'daily' && !demo, random = daily ? seeded(puzzle = day()) : Math.random, of = demo ? 2 : need();
+    const [n, extra] = demo ? [6, 0] : daily ? [10, 0] : saved.mode === 'time' ? (of === 3 ? ROUNDS3 : ROUNDS)[Math.min(round, 4)] : of === 3 ? TRIPLES[saved.size] : SIZES[saved.size].slice(1);
+    const names = Object.keys(deckOf).filter((k) => k !== 'world'), pack = daily ? names[Math.floor(random() * names.length)] : saved.deck;
+    open = []; found = 0; busy = 0; after = null; mind = new Map(); peek = 0; shift = SHIFT;
+    const base = made[pack] ||= deckOf[pack](), some = shuffle([...base], random);
+    const deck = shuffle([...some.slice(0, n - extra), ...SPECIAL.slice(0, extra)].flatMap((c) => Array(of).fill(c)), random), board = $('#board');
     board.innerHTML = deck.map(() => `<button type="button" class="card"><span><i>${QUESTION}</i><b><em></em></b></span></button>`).join('');
     cards = [...board.children].map((el, i) => {
       const card = { ...deck[i], el, i, up: false, done: false };
-      dress(card); el.onclick = () => { if (saved.mode !== 'robot' || turn === 0) choose(card); };
+      dress(card); // A press opens the card at once; the click that follows is only for the keyboard.
+      el.onpointerdown = (e) => { if (e.button === 0) press(card); };
+      el.onclick = (e) => { if (!e.detail) press(card); };
       return card;
     });
-    board.inert = demo; cards.forEach((c, i) => flip(c, demo ? i % 3 !== 1 : true));
-    if (!demo) { hud(); App.banner(L('Remember!', 'Ezberle!'), saved.mode === 'time' ? `${L('Board', 'Masa')} ${round + 1}` : ''); }
+    cards.forEach((c, i) => flip(c, demo && i % 3 !== 1));
+    if (!demo) { hud(); if (saved.mode === 'time') App.banner(`${L('Board', 'Masa')} ${round + 1}`); }
     fitBoard();
   }
-  function dress(card) { const b = card.el.querySelector('b'); b.style.backgroundImage = card.css; b.lastChild.textContent = card.name; b.style.imageRendering = card.css.startsWith('url(data') ? 'pixelated' : ''; }
+  function dress(card) { const b = card.el.querySelector('b'); b.style.backgroundImage = card.css; b.lastChild.textContent = card.name; card.el.classList.toggle('full', !!card.full); b.style.imageRendering = card.css.startsWith('url(data') ? 'pixelated' : ''; }
   function fitBoard() {
     const w = App.W * App.scale, h = App.H * App.scale, n = cards.length, phone = w < 720, idle = App.state === 'idle' && !phone;
     const left = idle ? Math.min(560, w * .46) : 12, top = phone ? (versus() ? 64 : 56) : 62, low = (App.H - ground) * App.scale + 6, bw = w - left - 12, bh = h - top - low;
@@ -72,56 +80,78 @@ App.games.memory = (() => {
   }
   function flip(card, up) { card.up = up; card.el.classList.toggle('up', up); card.el.setAttribute('aria-label', up ? card.name : `${L('Closed card', 'Kapalı kart')} ${card.i + 1}`); }
   const centre = (card) => { const r = card.el.getBoundingClientRect(), s = $('#stage').getBoundingClientRect(); return [(r.left + r.width / 2 - s.left) / App.scale, (r.top + r.height / 2 - s.top) / App.scale]; };
-  function settle(a, b) { a.done = b.done = true; found++; for (const c of [a, b]) { if (!c.up) flip(c, true); c.el.classList.add('done'); const [x, y] = centre(c); fx.burst(x, y, ['#ffd257', '#fff', '#7cc46a', '#e8503a'], 22, 3); } }
+  function settle(list) { found++; for (const c of list) { c.done = true; if (!c.up) flip(c, true); c.el.classList.add('done'); const [x, y] = centre(c); fx.burst(x, y, ['#ffd257', '#fff', '#7cc46a', '#e8503a'], 22, 3); } }
+  function press(card) {
+    if (App.state === 'idle') { flip(card, !card.up); return; } // The cards beside the menu are there to play with.
+    if (saved.mode === 'robot' && turn === 1) return;
+    // No waiting after a miss: the next press closes the two cards first.
+    if (busy && missed && !card.up && !card.done) { finish(); if (saved.mode === 'robot' && turn === 1) return; if (busy) return; }
+    choose(card);
+  }
+  function finish() { busy = 0; missed = false; const f = after; after = null; f?.(); }
   function choose(card) {
     if (App.state !== 'play' || peek || busy || card.up || card.done) return;
     flip(card, true); open.push(card); mind.set(card.i, card.id); App.beep([520 + card.i * 14], .06, 'triangle', .06);
     heroes[turn].to = clamp(centre(card)[0], 10, App.W - 10);
-    if (open.length < 2) return;
+    const same = card.id === open[0].id;
+    if (same && open.length < need()) return;
     moves++;
-    const [a, b] = open; open = [];
-    if (a.id === b.id) match(a, b); else miss(a, b);
+    const list = open; open = [];
+    if (same) match(list); else miss(list);
     hud();
   }
-  function match(a, b) {
-    settle(a, b); streak++; points[turn]++; heroes[turn].vy = -2.6;
+  function match(list) {
+    const a = list[0], b = list[list.length - 1];
+    settle(list); streak++; points[turn]++; heroes[turn].vy = -2.6;
     const [x, y] = centre(b); let text = streak > 1 ? `${streak} ${L('in a row!', 'seri!')}` : L('Match!', 'Eşleşti!');
     App.beep([523, 659, 784, 1047].slice(0, 2 + Math.min(2, streak)), .08);
     // Later boards give less time.
     if (saved.mode === 'time') { const s = Math.max(1, 5 - round) + Math.min(2, streak - 1); time += s * 60; text = `+${s} ${L('sec', 'sn')}`; total++; }
     const left = cards.filter((c) => !c.done);
     if (a.id === '+star' && left.length) { // Finds one more pair by itself.
-      const c = left.find((o) => !o.id.startsWith('+')) || left[0], d = left.find((o) => o !== c && o.id === c.id);
-      settle(c, d); points[turn]++; if (saved.mode === 'time') total++; text = L('Star: a free pair!', 'Yıldız: bir eş bedava!');
+      const c = left.find((o) => !o.id.startsWith('+')) || left[0], free = left.filter((o) => o.id === c.id);
+      settle(free); points[turn]++; if (saved.mode === 'time') total++; text = L('Star: a free match!', 'Yıldız: bir eş bedava!');
     } else if (a.id === '+eye' && left.length) { busy = 90; left.forEach((c) => flip(c, true)); after = () => left.forEach((c) => { if (!c.done) flip(c, false); }); text = L('Eye: look quickly!', 'Göz: çabuk bak!'); }
     App.pop(x, y, text, 'bigp');
-    if (found === pairs()) { busy = 65; after = cleared; }
+    if (found === groups()) { busy = 65; after = cleared; }
   }
-  function miss(a, b) {
-    streak = 0; busy = 52; App.beep([220, 180], .09);
-    for (const c of [a, b]) { c.el.classList.remove('no'); void c.el.offsetWidth; c.el.classList.add('no'); }
+  function miss(list) {
+    streak = 0; busy = 52; missed = true; App.beep([220, 180], .09);
+    for (const c of list) { c.el.classList.remove('no'); void c.el.offsetWidth; c.el.classList.add('no'); }
     after = () => {
-      for (const c of [a, b]) { flip(c, false); c.el.classList.remove('no'); }
-      if (a.id === '+swirl' || b.id === '+swirl') swirl();
+      for (const c of list) { flip(c, false); c.el.classList.remove('no'); }
+      if (list.some((c) => c.id === '+swirl')) swirl();
       if (versus()) { turn = 1 - turn; think = 40; hud(); }
     };
   }
-  // A missed swirl makes two closed cards trade places.
-  function swirl() {
-    const [a, b] = shuffle(cards.filter((c) => !c.done && !c.up)); if (!b) return;
-    const keep = { id: a.id, name: a.name, css: a.css }; Object.assign(a, { id: b.id, name: b.name, css: b.css }); Object.assign(b, keep);
+  // Two closed cards trade places in plain sight.
+  function trade(a, b) {
+    const boxes = [a, b].map((c) => c.el.getBoundingClientRect()), keep = { id: a.id, name: a.name, css: a.css, full: a.full };
+    Object.assign(a, { id: b.id, name: b.name, css: b.css, full: b.full }); Object.assign(b, keep);
     mind.delete(a.i); mind.delete(b.i);
-    busy = Math.max(busy, 24); after = () => { dress(a); dress(b); }; // After they have turned over
-    for (const c of [a, b]) { c.el.classList.remove('no'); void c.el.offsetWidth; c.el.classList.add('no'); const [x, y] = centre(c); fx.burst(x, y, ['#b07be8', '#dcbcff', '#fff'], 30, 2.4); }
-    const [x, y] = centre(a); App.pop(x, y, L('Swapped!', 'Yer değişti!'), 'bad'); App.beep([600, 400, 600], .07, 'sine');
+    [a, b].forEach((c, i) => {
+      const x = boxes[1 - i].left - boxes[i].left, y = boxes[1 - i].top - boxes[i].top;
+      if (!calm) c.el.animate([{ transform: `translate(${x}px,${y}px)`, zIndex: 3 }, { transform: 'none', zIndex: 3 }], { duration: 480, easing: 'ease-in-out' });
+      const [px, py] = centre(c); fx.burst(px, py, ['#b07be8', '#dcbcff', '#fff'], 16, 2.2);
+    });
+    const [x, y] = centre(b); App.pop(x, y, L('Swapped!', 'Yer değişti!'), 'bad'); App.beep([600, 400, 600], .07, 'sine');
+  }
+  const closed = () => cards.filter((c) => !c.done && !c.up);
+  function swirl() { // The missed cards are still turning over: wait until their pictures are out of sight.
+    const [a, b] = shuffle(closed()); if (!b) return;
+    busy = Math.max(busy, 24); after = () => { trade(a, b); dress(a); dress(b); };
+  }
+  function wander() {
+    shift += SHIFT; const list = shuffle(closed());
+    for (let i = 0; i < (list.length > 11 ? 4 : 2) && list[i + 1]; i += 2) { const [a, b] = [list[i], list[i + 1]]; trade(a, b); dress(a); dress(b); }
   }
   function robot() {
     if (--think > 0) return;
     think = 46;
-    const shut = cards.filter((c) => !c.done && !c.up), known = shut.filter((c) => mind.has(c.i) && Math.random() < MIND[saved.size]);
+    const shut = closed(), known = shut.filter((c) => mind.has(c.i) && Math.random() < MIND[saved.size]);
     let pick;
     if (open.length) pick = known.find((c) => c.id === open[0].id) || shuffle(shut.filter((c) => !mind.has(c.i)))[0];
-    else pick = known.find((c) => known.some((o) => o !== c && o.id === c.id)) || shuffle(shut.filter((c) => !mind.has(c.i)))[0];
+    else pick = known.find((c) => known.filter((o) => o.id === c.id).length === need()) || shuffle(shut.filter((c) => !mind.has(c.i)))[0];
     choose(pick || shuffle(shut)[0]);
   }
   const clock = () => { const s = Math.ceil(time / 60); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
@@ -130,9 +160,9 @@ App.games.memory = (() => {
     if (demo) return;
     const left = versus() ? NAMES().map((n, i) => `<span class="chip ${turn === i ? 'turn' : ''}">${n}: ${points[i]}</span>`).join('')
       : saved.mode === 'time' ? `<span class="chip" id="m-time">${clock()}</span><span class="chip">${L('Pairs', 'Eş')} ${total}</span><span class="chip">${L('Board', 'Masa')} ${round + 1}</span>`
-        : `<span class="chip">${L('Pairs', 'Eş')} ${found}/${pairs()}</span><span class="chip">${L('Moves', 'Hamle')} ${moves}</span><span class="chip" id="m-time">${clock()}</span>`;
+        : `<span class="chip">${L('Pairs', 'Eş')} ${found}/${groups()}</span><span class="chip">${L('Moves', 'Hamle')} ${moves}</span><span class="chip" id="m-time">${clock()}</span>`;
     $('#hud').innerHTML = `<div class="row" style="gap:8px;justify-content:start">${left}</div>${versus() ? '' : `<button class="chip" id="m-hint" style="pointer-events:auto;border:0;font:inherit;min-height:44px;background:#ffd257;color:#17202e" ${hints ? '' : 'disabled'}>${L('Hint', 'İpucu')} ${hints}</button>`}`;
-    if ($('#m-hint')) $('#m-hint').onclick = () => { if (App.state !== 'play' || !hints || peek || busy) return; hints--; if (saved.mode === 'solo') moves += 2; peek = 55; cards.forEach((c) => flip(c, true)); hud(); };
+    if ($('#m-hint')) $('#m-hint').onclick = () => { if (App.state !== 'play' || !hints || peek || busy) return; hints--; if (saved.mode !== 'time') moves += 2; peek = 55; cards.forEach((c) => flip(c, true)); hud(); };
   }
   function update() {
     t++; fx.update(.05);
@@ -143,12 +173,29 @@ App.games.memory = (() => {
     }
     if (App.state !== 'play') return;
     if (peek) { if (--peek === 0) cards.forEach((c) => { if (!c.done && !open.includes(c)) flip(c, false); }); return; }
-    if (busy) { if (--busy === 0) { const f = after; after = null; f?.(); } if (saved.mode !== 'solo' || busy) return; }
+    if (busy) { if (--busy === 0) finish(); if (busy) return; }
+    if (saved.moving && saved.mode !== 'daily' && moves >= shift && !open.length && t % 30 === 0) wander();
     if (saved.mode === 'time') { if (--time <= 0) { timeUp(); return; } if (time === 600) App.beep([880, 880], .1); } else time++;
     if (t % 20 === 0) { const e = $('#m-time'); if (e) { e.textContent = clock(); e.style.color = saved.mode === 'time' && time < 600 ? '#ff9d8a' : ''; } }
     if (saved.mode === 'robot' && turn === 1) robot();
   }
   const record = (key, value, lower) => { const old = saved.best[key]; if (old !== undefined && (lower ? value >= old : value <= old)) return false; saved.best[key] = value; App.save('memory', saved); return true; };
+  const key = () => `${saved.mode === 'time' ? 'time' : 'solo-' + saved.size}${saved.triple ? '-3' : ''}${saved.moving ? '-m' : ''}`;
+  function streakDays() { let n = 0; for (let i = saved.days[day()] ? 0 : 1; saved.days[day(i)]; i++) n++; return n; }
+  const rating = (m) => (m <= 18 ? 3 : m <= 27 ? 2 : 1); // For the ten pairs of the daily puzzle
+  const showDay = (d) => new Date(d + 'T12:00').toLocaleDateString(LANG === 'tr' ? 'tr-TR' : 'en-GB', { day: 'numeric', month: 'long' });
+  const seconds = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  function dailyDone() {
+    const first = !saved.days[puzzle];
+    if (first) { saved.days[puzzle] = [moves, Math.ceil(time / 60)]; saved.days = Object.fromEntries(Object.entries(saved.days).sort().slice(-400)); App.save('memory', saved); }
+    const [m, s] = saved.days[puzzle], n = streakDays();
+    heroes[0].happy = true; heroes[0].vy = -2; confetti();
+    App.end(`<h1>${showDay(puzzle)}</h1>${stars(rating(m))}<p class="lead">${first ? '' : `${L('This try', 'Bu deneme')}: ${moves} ${L('moves', 'hamle')}. ${L('Your first', 'İlk denemen')}: `}${m} ${L('moves', 'hamle')}, ${seconds(s)}</p><p>${n > 1 ? L(`${n} days in a row. `, `${n} gündür üst üste oynuyorsun. `) : ''}${L('A new puzzle comes tomorrow.', 'Yeni bulmaca yarın gelecek.')}</p><div class="row"><button class="btn gold" data-do="copy" data-k="${puzzle}">${L('Copy result', 'Sonucu kopyala')}</button>${MENU}</div>`);
+  }
+  async function copy(button, d) {
+    const [m, s] = saved.days[d], text = `${L('Memory cards', 'Hafıza kartları')}, ${showDay(d)}\n${'★'.repeat(rating(m))}${'☆'.repeat(3 - rating(m))} ${m} ${L('moves', 'hamle')}, ${seconds(s)}\n${new URL('../', location.href).href}`;
+    try { await navigator.clipboard.writeText(text); button.textContent = L('Copied', 'Kopyalandı'); } catch (e) { button.textContent = L('Could not copy', 'Kopyalanamadı'); }
+  }
   const confetti = () => { App.beep([523, 659, 784, 1047, 784, 1047], .12); for (let i = 0; i < 6; i++) fx.burst(App.W * (i + 1) / 7, App.H * .3, ['#ffd257', '#e8503a', '#fff', '#8fe3ff'], 26, 3, 3); };
   const again = () => `<button class="btn gold" data-do="play">${L('Play again', 'Tekrar oyna')}</button>${MENU}`;
   function cleared() {
@@ -159,13 +206,14 @@ App.games.memory = (() => {
       if (saved.mode === 'robot' && w === 0) { saved.best['wins-' + saved.size] = (saved.best['wins-' + saved.size] || 0) + 1; App.save('memory', saved); }
       App.end(`<h1>${title}</h1><p class="score">${points[0]} : ${points[1]}</p><p class="lead">${NAMES().join(' : ')}</p><div class="row">${again()}</div>`); return;
     }
-    const n = pairs(), s = moves <= n * 1.6 ? 3 : moves <= n * 2.3 ? 2 : 1, rec = record('solo-' + saved.size, moves, true), next = { easy: 'normal', normal: 'hard' }[saved.size];
+    if (saved.mode === 'daily') { dailyDone(); return; }
+    const n = groups() * (need() - 1), s = moves <= n * 2 ? 3 : moves <= n * 2.9 ? 2 : 1, rec = record(key(), moves, true), next = { easy: 'normal', normal: 'hard' }[saved.size];
     heroes[0].happy = true; heroes[0].vy = -2; confetti();
-    App.end(`<h1>${L('All found!', 'Hepsini buldun!')}</h1>${stars(s)}<p class="lead">${moves} ${L('moves', 'hamle')}, ${L('time', 'süre')} ${clock()}<br>${rec ? L('New record!', 'Yeni rekor!') : `${L('Best', 'Rekor')} ${saved.best['solo-' + saved.size]} ${L('moves', 'hamle')}`}</p><div class="row">${next ? `<button class="btn gold" data-do="size" data-k="${next}" data-go="1">${SIZES[next][0]}</button>` : ''}<button class="btn" data-do="play">${L('Play again', 'Tekrar oyna')}</button>${MENU}</div>`);
+    App.end(`<h1>${L('All found!', 'Hepsini buldun!')}</h1>${stars(s)}<p class="lead">${moves} ${L('moves', 'hamle')}, ${L('time', 'süre')} ${clock()}<br>${rec ? L('New record!', 'Yeni rekor!') : `${L('Best', 'Rekor')} ${saved.best[key()]} ${L('moves', 'hamle')}`}</p><div class="row">${next ? `<button class="btn gold" data-do="size" data-k="${next}" data-go="1">${SIZES[next][0]}</button>` : ''}<button class="btn" data-do="play">${L('Play again', 'Tekrar oyna')}</button>${MENU}</div>`);
   }
   function timeUp() {
-    time = 0; hud(); const rec = total > 0 && record('time', total); if (rec) confetti(); else App.beep([330, 262, 196], .14); cards.forEach((c) => flip(c, true));
-    App.end(`<h1>${L('Time is up', 'Süre bitti')}</h1><p class="score">${total}</p><p class="lead">${L('pairs', 'eş')}. ${rec ? L('New record!', 'Yeni rekor!') : `${L('Best', 'Rekor')} ${saved.best.time || 0}`}</p><p>${L(`You reached board ${round + 1}.`, `${round + 1}. masaya ulaştın.`)}</p><div class="row">${again()}</div>`);
+    time = 0; hud(); const rec = total > 0 && record(key(), total); if (rec) confetti(); else App.beep([330, 262, 196], .14); cards.forEach((c) => flip(c, true));
+    App.end(`<h1>${L('Time is up', 'Süre bitti')}</h1><p class="score">${total}</p><p class="lead">${L('pairs', 'eş')}. ${rec ? L('New record!', 'Yeni rekor!') : `${L('Best', 'Rekor')} ${saved.best[key()] || 0}`}</p><p>${L(`You reached board ${round + 1}.`, `${round + 1}. masaya ulaştın.`)}</p><div class="row">${again()}</div>`);
   }
   function backdrop() {
     ground = App.H - Math.max(13, Math.round(56 / App.scale));
@@ -194,16 +242,20 @@ App.games.memory = (() => {
     });
     fx.draw(c);
   }
+  const rules = () => `<div class="seg">${[['triple', L('Match three', 'Üçlü eş')], ['moving', L('Moving cards', 'Gezen kartlar')]].map(([k, n]) => `<button type="button" data-do="${k}" data-k="${k}" aria-pressed="${saved[k]}">${n}</button>`).join('')}</div>`;
   const seg = (what, list) => `<div class="seg">${list.map(([k, n]) => `<button type="button" data-do="${what}" data-k="${k}" aria-pressed="${saved[what] === k}">${n}</button>`).join('')}</div>`;
   function menu() {
-    const b = saved.best, best = saved.mode === 'solo' && b['solo-' + saved.size] ? `${L('Best', 'Rekor')} ${b['solo-' + saved.size]} ${L('moves', 'hamle')}` : saved.mode === 'time' && b.time ? `${L('Best', 'Rekor')} ${b.time} ${L('pairs', 'eş')}` : saved.mode === 'robot' && b['wins-' + saved.size] ? L(`You beat it ${b['wins-' + saved.size]} times`, `Robotu ${b['wins-' + saved.size]} kez yendin`) : '';
-    const extra = saved.mode === 'time' || SIZES[saved.size][2] ? L('Special pairs: the star finds a pair, the eye shows all cards, a missed swirl swaps two cards.', 'Özel eşler: yıldız bir eş bulur, göz bütün kartları gösterir, kaçırılan girdap iki kartın yerini değiştirir.') : '';
-    App.panel(`<h1>${App.cur.title}</h1><div class="opts">${seg('mode', Object.entries(MODES))}<p>${ABOUT[saved.mode]}</p>${saved.mode === 'time' ? '' : seg('size', Object.entries(SIZES).map(([k, v]) => [k, v[0]]))}${seg('deck', [['projects', L('Projects', 'Projeler')], ['world', L('Game world', 'Oyun dünyası')]])}</div>
-      <button class="btn gold" data-do="play">${L('Play', 'Oyna')}</button>${best ? `<p class="lead">${best}</p>` : ''}${extra ? `<p>${extra}</p>` : ''}`, 'side');
+    const b = saved.best, best = saved.mode === 'solo' && b[key()] ? `${L('Best', 'Rekor')} ${b[key()]} ${L('moves', 'hamle')}` : saved.mode === 'time' && b[key()] ? `${L('Best', 'Rekor')} ${b[key()]} ${L('pairs', 'eş')}` : saved.mode === 'robot' && b['wins-' + saved.size] ? L(`You beat it ${b['wins-' + saved.size]} times`, `Robotu ${b['wins-' + saved.size]} kez yendin`) : '';
+    const daily = saved.mode === 'daily', today = saved.days[day()], run = streakDays();
+    const notes = daily ? [] : [saved.triple && L('Match three: find three of the same card.', 'Üçlü eş: aynı karttan üç tane bul.'), saved.moving && L(`Moving cards: closed cards trade places every ${SHIFT} moves, so watch them.`, `Gezen kartlar: ${SHIFT} hamlede bir kapalı kartlar yer değiştirir, gözünü ayırma.`), (saved.mode === 'time' || SIZES[saved.size][2] > 0) && L('Special cards: the star finds a match, the eye shows all cards, a missed swirl swaps two.', 'Özel kartlar: yıldız bir eş bulur, göz hepsini gösterir, kaçırılan girdap iki kartın yerini değiştirir.')].filter(Boolean);
+    const body = daily ? `<p class="lead">${showDay(day())}${run > 1 ? `<br>${L(`${run} days in a row`, `${run} gündür üst üste`)}` : ''}</p>${today ? `${stars(rating(today[0]))}<p>${L('Solved', 'Çözdün')}: ${today[0]} ${L('moves', 'hamle')}, ${seconds(today[1])}</p>` : ''}`
+      : `${saved.mode === 'time' ? '' : seg('size', Object.entries(SIZES).map(([k, v]) => [k, v[0]]))}${rules()}${seg('deck', [['fruit', L('Fruit', 'Meyve')], ['animals', L('Animals', 'Hayvan')], ['flags', L('Flags', 'Bayrak')], ['space', L('Space', 'Uzay')], ['cards', L('Cards', 'İskambil')], ['world', L('Beetles', 'Böcekler')]])}`;
+    App.panel(`<h1>${App.cur.title}</h1><div class="opts">${seg('mode', Object.entries(MODES))}<p>${ABOUT[saved.mode]}</p>${body}</div>
+      <button class="btn gold" data-do="play">${daily && today ? L('Play again', 'Tekrar oyna') : L('Play', 'Oyna')}</button>${best ? `<p class="lead">${best}</p>` : ''}${notes.map((n) => `<p>${n}</p>`).join('')}`, 'side');
   }
   return {
     title: L('Memory cards', 'Hafıza kartları'), reset, update, draw, menu,
-    act(d, data) { saved[d] = data.k; App.save('memory', saved); if (data.go) { App.play(); return; } reset(true); menu(); $(`#panel [data-do=${d}][data-k=${data.k}]`)?.focus(); },
+    act(d, data) { if (d === 'copy') { copy($('#panel [data-do=copy]'), data.k); return; } saved[d] = d === 'triple' || d === 'moving' ? !saved[d] : data.k; App.save('memory', saved); if (data.go) { App.play(); return; } reset(true); menu(); $(`#panel [data-do=${d}][data-k=${data.k}]`)?.focus(); },
     fit: (w) => (w < 720 ? 3 : 4),
     resized() { backdrop(); if (cards.length && $('#board').childElementCount) fitBoard(); },
     key(code) {
@@ -212,6 +264,6 @@ App.games.memory = (() => {
       const cols = getComputedStyle($('#board')).gridTemplateColumns.split(' ').length, now = cards.findIndex((k) => k.el === document.activeElement);
       cards[now < 0 ? 0 : clamp(now + (step === 'up' ? -cols : step === 'down' ? cols : step), 0, cards.length - 1)].el.focus();
     },
-    test: () => ({ cards, choose, saved, points, turn, peek, busy, found, moves, total, round, time })
+    test: () => ({ cards, choose, press, saved, points, turn, peek, busy, found, moves, total, round, time, open, need: need() })
   };
 })();
