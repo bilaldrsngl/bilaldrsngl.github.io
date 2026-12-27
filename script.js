@@ -27,7 +27,7 @@ const strings = {
     bebiText: 'Etkinlik biletleri için uçtan uca bir web uygulaması: arama, bilet alma ve kategori analizli yönetim paneli. Hazırlanmış sorgular ve şifre özetleme ile güvenli.',
     cineAlt: 'CineGalaxy vizyondaki filmler sayfası', cineCourse: 'Veritabanı Yönetim Sistemleri dersi projesi',
     cineText: 'Bir sinemanın veri tarafı: film, salon, seans ve biletler normalize bir şemada. Transaction’lar aynı koltuğun iki kez satılmasını engelliyor.',
-    games: 'Oyunlar', pixelName: 'Yetenek avı',
+    games: 'Oyunlar', pixelName: 'Yetenek avı', spaceName: 'Uzay savaşı', towerName: 'Kule savunması', memoryName: 'Hafıza kartları',
     photoAlt: 'Bilal, beyaz gömlekle Seine kıyısında, arkada Eyfel Kulesi', about: 'Oyuncu profili',
     aboutText: 'İngilizce Bilgisayar Mühendisliği okuyorum, projelerimi nesne yönelimli programlama üzerine kuruyorum. Sıradaki hedefim Unity ile oyun yapmak.',
     school: 'Okul', schoolText: 'Atatürk Üniversitesi, Erzurum, 2022’den beri', languages: 'Diller', languagesText: 'Türkçe (ana dil), İngilizce (B2)',
@@ -632,6 +632,26 @@ $('#snake-open').addEventListener('click', async () => {
   }
 });
 snakeDialog.addEventListener('click', (event) => { if (event.target === snakeDialog && !snakee) snakeDialog.close(); });
+
+// Space battle, tower defense and memory cards live in arcade/ and run in a frame of their own.
+const arcade = $('#arcade');
+document.querySelectorAll('[data-game]').forEach((button) => button.addEventListener('click', () => {
+  const frame = document.createElement('iframe');
+  const name = button.querySelector('span').textContent;
+  frame.title = name;
+  arcade.setAttribute('aria-label', name);
+  frame.src = `arcade/index.html?v=1&lang=${lang}&sound=${soundOn ? 1 : 0}#${button.dataset.game}`;
+  frame.addEventListener('load', () => frame.focus());
+  arcade.replaceChildren(frame);
+  arcade.showModal();
+}));
+arcade.addEventListener('close', () => arcade.replaceChildren()); // stops the game
+window.addEventListener('message', (event) => {
+  if (event.origin !== location.origin || event.source !== arcade.firstElementChild?.contentWindow) return;
+  const word = event.data?.arcade;
+  if (word === 'close') arcade.close();
+  if (word === (soundOn ? 'sound-off' : 'sound-on')) toggleSound();
+});
 
 /* ---------- Contact form ---------- */
 
