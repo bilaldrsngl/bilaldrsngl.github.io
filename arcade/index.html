@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Bilal's games</title>
+<link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header>
+  <b id="title"></b>
+  <div class="tools">
+    <button type="button" class="sq" id="pause"><svg viewBox="0 0 7 7" aria-hidden="true"><path d="M1 0h2v7H1zM4 0h2v7H4z"/></svg></button>
+    <button type="button" class="sq" id="sound"><svg viewBox="0 0 11 11" aria-hidden="true"><path d="M1 4h2V3h1V2h1v7H4V8H3V7H1z"/><path class="on" d="M7 4h1v3H7zM9 2h1v7H9z"/><path class="off" d="M7 4h1v1H7zM9 4h1v1H9zM8 5h1v1H8zM7 6h1v1H7zM9 6h1v1H9z"/></svg></button>
+    <button type="button" class="sq" id="close"><svg viewBox="0 0 7 7" aria-hidden="true"><path d="M0 0h2v1h1v1h1V1h1V0h2v2H6v1H5v1h1v1h1v2H5V6H4V5H3v1H2v1H0V5h1V4h1V3H1V2H0z"/></svg></button>
+  </div>
+</header>
+<main id="stage">
+  <canvas id="cv" tabindex="0"></canvas>
+  <div id="hud"></div>
+  <div id="board"></div>
+  <div id="pops" aria-hidden="true"></div>
+  <div id="banner" role="status"></div>
+  <div id="bar"></div>
+  <section id="panel"></section>
+</main>
+<script src="common.js?v=1"></script>
+<script src="space.js?v=1"></script>
+<script src="tower.js?v=1"></script>
+<script src="memory.js?v=1"></script>
+<script>App.boot();</script>
+</body>
+</html>
