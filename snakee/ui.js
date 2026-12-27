@@ -1,13 +1,13 @@
 /* The window around SNAKEE: menu, score, sounds and controls. */
-import { createGame } from './game.js?v=7';
-import { SKINS } from './models.js?v=7';
+import { createGame } from './game.js?v=8';
+import { SKINS } from './models.js?v=8';
 
 const TEXT = {
   en: {
     play: 'Play', again: 'Play again', resume: 'Continue', menu: 'Menu', pause: 'Pause', sound: 'Sound', close: 'Close',
     paused: 'Paused', over: 'Game over', record: 'New record!', best: 'Best', score: 'Score', dash: 'Dash', bonus: 'bonus',
     tag: 'Eat apples, grow, reach the next island',
-    howKeys: 'Each press of an arrow key or WASD turns the snake that way. Hold Space to dash.', howTouch: 'Drag anywhere to choose the direction. Hold the dash button to speed up.',
+    howKeys: 'Hold A or D (or the left and right arrows) to turn; the longer you hold, the more it turns. W or Space dashes, S slows down.', howTouch: 'Drag anywhere to choose the direction. Hold the dash button to speed up.',
     howBugs: 'Beetles hurt, but a dash squashes them.', skin: 'Snake', locked: (n) => `Opens at ${n} points`,
     meadow: 'Meadow', desert: 'Desert', snow: 'Snow', night: 'Night garden',
     magnet: 'Magnet', shield: 'Shield', star: 'Double score', heart: 'Extra heart',
@@ -18,7 +18,7 @@ const TEXT = {
     play: 'Oyna', again: 'Tekrar oyna', resume: 'Devam et', menu: 'Menü', pause: 'Duraklat', sound: 'Ses', close: 'Kapat',
     paused: 'Duraklatıldı', over: 'Oyun bitti', record: 'Yeni rekor!', best: 'Rekor', score: 'Skor', dash: 'Hızlan', bonus: 'bonus',
     tag: 'Elmaları ye, uza, sonraki adaya geç',
-    howKeys: 'Ok tuşlarına veya WASD’ye her bastığında yılan o yöne döner. Boşluğa basılı tutunca hızlanırsın.', howTouch: 'Yön için ekranda parmağını sürükle. Hızlan düğmesine basılı tutunca atağa geçersin.',
+    howKeys: 'A ve D ya da sol ve sağ ok ile dönersin, ne kadar basarsan o kadar döner. W veya boşluk hızlandırır, S yavaşlatır.', howTouch: 'Yön için ekranda parmağını sürükle. Hızlan düğmesine basılı tutunca atağa geçersin.',
     howBugs: 'Böcekler can yakar, ama hızlanırken onları ezersin.', skin: 'Yılan', locked: (n) => `${n} puanda açılır`,
     meadow: 'Çayır', desert: 'Çöl', snow: 'Kar', night: 'Gece bahçesi',
     magnet: 'Mıknatıs', shield: 'Kalkan', star: 'Çift puan', heart: 'Ek can',
@@ -231,11 +231,20 @@ export function openSnakee(dialog, site) {
 
   /* ---------- Controls ---------- */
 
-  const KEYS = { ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] };
+  // Left and right turn the snake as seen from its own head, for as long as they are held.
+  const KEYS = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'dash', KeyW: 'dash', Space: 'dash', ShiftLeft: 'dash', ShiftRight: 'dash', ArrowDown: 'brake', KeyS: 'brake' };
+  let held = []; // oldest first: with left and right both down the newer one counts
+  function applyKeys() {
+    const down = held.map((code) => KEYS[code]);
+    game.turnKey({ left: 1, right: -1 }[down.filter((action) => action === 'left' || action === 'right').pop()] || 0);
+    game.input.dash = down.includes('dash');
+    game.input.brake = down.includes('brake');
+  }
   function release() {
+    held = [];
     finger = null;
     stick.hidden = true;
-    Object.assign(game.input, { x: 0, z: 0, held: false, dash: false });
+    Object.assign(game.input, { x: 0, z: 0, held: false, turn: 0, brake: false, dash: false });
   }
   // Listening on the window: a click can move the focus out of the game.
   window.addEventListener('keydown', (event) => {
@@ -246,12 +255,13 @@ export function openSnakee(dialog, site) {
     if (game.state.mode !== 'play') return;
     if (KEYS[event.code]) {
       event.preventDefault();
-      if (!event.repeat) game.turnTo(...KEYS[event.code]);
+      if (!held.includes(event.code)) { held.push(event.code); applyKeys(); }
     }
-    if (event.code === 'Space' || event.key === 'Shift') { event.preventDefault(); game.input.dash = true; }
   });
   window.addEventListener('keyup', (event) => {
-    if (event.code === 'Space' || event.key === 'Shift') game.input.dash = false;
+    // macOS sends no keyup for keys let go while Cmd is down.
+    if (event.key === 'Meta') { held = []; applyKeys(); }
+    if (held.includes(event.code)) { held = held.filter((code) => code !== event.code); applyKeys(); }
   });
 
   // Press anywhere and pull: the direction from the first point steers.
