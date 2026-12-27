@@ -17,7 +17,7 @@
 <script>
 try { if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('night'); } catch (e) {}
 </script>
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
 <a class="skip" href="#projects" data-i18n="skip">Skip to projects</a>
@@ -27,6 +27,7 @@ try { if (localStorage.getItem('theme') === 'dark') document.documentElement.cla
     <a class="brand" href="#top">Bilal</a>
     <div class="links">
       <a href="#projects" data-i18n="navProjects">Projects</a>
+      <a href="#games" class="roomy" data-i18n="games">Games</a>
       <a href="#about" data-i18n="navAbout">About</a>
       <a href="#erasmus">Erasmus+</a>
       <a href="#contact" data-i18n="navContact">Contact</a>
@@ -65,6 +66,18 @@ try { if (localStorage.getItem('theme') === 'dark') document.documentElement.cla
 
 <section class="projects" id="projects">
   <div class="wrap">
+  <aside class="games" id="games" aria-labelledby="games-title">
+    <h2 id="games-title" data-i18n="games">Games</h2>
+    <button type="button" class="game" id="snake-open">
+      <img src="images/games/snakee.webp" width="600" height="450" alt="">
+      <span><b>SNAKEE</b><span data-i18n="snakeText">3D snake, grown out of my Unity game</span></span>
+    </button>
+    <button type="button" class="game" id="pixel-open">
+      <img src="images/games/pixel.webp" width="600" height="450" alt="">
+      <span><b data-i18n="pixelName">Skill hunt</b><span data-i18n="pixelText">Hit the blocks, find my skills</span></span>
+    </button>
+  </aside>
+  <div class="list">
     <h2 data-i18n="projects">Projects</h2>
     <article class="level wide">
       <p class="tag"><span data-i18n="current">Current level</span><span data-i18n="building">In development</span></p>
@@ -105,17 +118,7 @@ try { if (localStorage.getItem('theme') === 'dark') document.documentElement.cla
         </div>
       </article>
     </div>
-    <article class="level wide">
-      <p class="tag"><span data-i18n="level3">Level 3</span><span data-i18n="playable">Playable here</span></p>
-      <img src="images/snakee/1.webp" width="1280" height="960" alt="Blue 3D snake chasing red apples on a floating green island" data-i18n-alt="snakeAlt">
-      <div class="body">
-        <h3>SNAKEE</h3>
-        <p class="course" data-i18n="snakeCourse">My 3D snake game, made with Unity</p>
-        <p data-i18n="snakeText">Eat apples, grow, squash beetles with a dash and travel across four floating islands: meadow, desert, snow and a glowing night garden, or chase your record in the endless mode. This is the extended browser edition of my Unity game.</p>
-        <p class="tech">Unity / C# / JavaScript / three.js</p>
-        <button type="button" class="btn gold" id="snake-open" data-i18n="snakePlay">Play SNAKEE</button>
-      </div>
-    </article>
+  </div>
   </div>
 </section>
 
@@ -199,6 +202,6 @@ try { if (localStorage.getItem('theme') === 'dark') document.documentElement.cla
 
 <dialog id="snake" aria-label="SNAKEE"></dialog>
 
-<script src="script.js?v=9"></script>
+<script src="script.js?v=10"></script>
 </body>
 </html>

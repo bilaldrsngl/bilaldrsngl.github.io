@@ -27,9 +27,7 @@ const strings = {
     bebiText: 'Etkinlik biletleri için uçtan uca bir web uygulaması: arama, bilet alma ve kategori analizli yönetim paneli. Hazırlanmış sorgular ve şifre özetleme ile güvenli.',
     cineAlt: 'CineGalaxy vizyondaki filmler sayfası', cineCourse: 'Veritabanı Yönetim Sistemleri dersi projesi',
     cineText: 'Bir sinemanın veri tarafı: film, salon, seans ve biletler normalize bir şemada. Transaction’lar aynı koltuğun iki kez satılmasını engelliyor.',
-    level3: 'Bölüm 3', playable: 'Burada oynanır', snakeAlt: 'Uçan yeşil bir adada kırmızı elmaların peşindeki mavi 3D yılan', snakeCourse: 'Unity ile yaptığım 3D yılan oyunu',
-    snakeText: 'Elmaları ye, uza, hızlanıp böcekleri ez ve dört uçan adayı gez: çayır, çöl, kar ve ışıldayan gece bahçesi. İstersen sonsuz modda rekorunu kovala. Unity oyunumun tarayıcı için genişletilmiş sürümü.',
-    snakePlay: 'SNAKEE oyna',
+    games: 'Oyunlar', snakeText: 'Unity projemden doğan 3D yılan', pixelName: 'Yetenek avı', pixelText: 'Bloklara vur, yeteneklerimi bul',
     photoAlt: 'Bilal, beyaz gömlekle Seine kıyısında, arkada Eyfel Kulesi', about: 'Oyuncu profili',
     aboutText: 'İngilizce Bilgisayar Mühendisliği okuyorum, projelerimi nesne yönelimli programlama üzerine kuruyorum. Sıradaki hedefim Unity ile oyun yapmak.',
     school: 'Okul', schoolText: 'Atatürk Üniversitesi, Erzurum, 2022’den beri', languages: 'Diller', languagesText: 'Türkçe (ana dil), İngilizce (B2)',
@@ -611,7 +609,9 @@ viewer.addEventListener('keydown', (event) => {
   if (event.key === 'ArrowRight') { event.preventDefault(); go(1); }
 });
 
-/* ---------- SNAKEE ---------- */
+/* ---------- Games ---------- */
+
+$('#pixel-open').addEventListener('click', () => $('#play').click());
 
 const snakeDialog = $('#snake');
 let snakee = null;
