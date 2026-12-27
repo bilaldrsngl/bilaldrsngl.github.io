@@ -141,8 +141,8 @@ const game = (() => {
   const GRAVITY = 0.17, JUMP = -3.05, SPEED = 1.15;
 
   const PALETTES = {
-    day: { sky: '#8fc6ea', bands: ['#b9dcf0', '#d9e6e4', '#fbe0ae'], far: '#6f8fb5', snow: '#ffffff', near: '#3f6b86', tree: '#1f4a4a', grass: '#7cc46a', soil: '#2f7a4f', dark: '#25643f' },
-    night: { sky: '#131c36', bands: ['#1b2747', '#263459', '#38446d'], far: '#33456f', snow: '#c4d3ea', near: '#1f3050', tree: '#0f2230', grass: '#3f8a5c', soil: '#1c4d39', dark: '#16402f' }
+    day: { sky: '#8fc6ea', bands: ['#b9dcf0', '#d9e6e4', '#fbe0ae'], far: '#6f8fb5', snow: '#ffffff', near: '#3f6b86', tree: '#1f4a4a', grass: '#7cc46a', soil: '#7a4b2d', dark: '#5f3922' },
+    night: { sky: '#131c36', bands: ['#1b2747', '#263459', '#38446d'], far: '#33456f', snow: '#c4d3ea', near: '#1f3050', tree: '#0f2230', grass: '#3f8a5c', soil: '#4d2f20', dark: '#3c2418' }
   };
   const COLORS = { H: '#3a2a20', S: '#e8b48f', K: '#17202e', W: '#ffffff', N: '#2b3f66', R: '#d8452e', D: '#8f2417', Y: '#ffd257', O: '#ffb03a' };
 
