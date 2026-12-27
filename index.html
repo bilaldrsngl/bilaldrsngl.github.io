@@ -17,7 +17,7 @@
 <script>
 try { if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('night'); } catch (e) {}
 </script>
-<link rel="stylesheet" href="styles.css?v=16">
+<link rel="stylesheet" href="styles.css?v=17">
 </head>
 <body>
 <a class="skip" href="#projects" data-i18n="skip">Skip to projects</a>
@@ -200,18 +200,22 @@ try { if (localStorage.getItem('theme') === 'dark') document.documentElement.cla
     <h2 id="viewer-title"></h2>
     <button type="button" class="square" id="close" data-i18n-label="close" aria-label="Close"><svg viewBox="0 0 7 7" aria-hidden="true"><path d="M0 0h2v1h1v1h1V1h1V0h2v2H6v1H5v1h1v1h1v2H5V6H4V5H3v1H2v1H0V5h1V4h1V3H1V2H0z"/></svg></button>
   </div>
+  <p id="intro"></p>
   <div class="track" id="track" tabindex="0"></div>
   <div class="viewer-nav">
     <button type="button" class="square" id="prev" data-i18n-label="prev" aria-label="Previous image"><svg viewBox="0 0 7 7" aria-hidden="true"><path d="M4 0h1v7H4V6H3V5H2V4H1V3h1V2h1V1h1z"/></svg></button>
     <span id="count"></span>
     <button type="button" class="square" id="next" data-i18n-label="next" aria-label="Next image"><svg viewBox="0 0 7 7" aria-hidden="true"><path d="M2 0h1v1h1v1h1v1h1v1H5v1H4v1H3v1H2z"/></svg></button>
   </div>
-  <ul id="points"></ul>
+  <ul class="points" id="points"></ul>
+  <button type="button" class="btn gold" id="more" aria-controls="details" aria-expanded="false"></button>
+  <div id="details" hidden></div>
 </dialog>
 
 <dialog id="snake" aria-label="SNAKEE"></dialog>
 <dialog id="arcade"></dialog>
 
-<script src="script.js?v=17"></script>
+<script src="projects.js?v=1"></script>
+<script src="script.js?v=18"></script>
 </body>
 </html>
