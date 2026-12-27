@@ -622,7 +622,7 @@ $('#snake-open').addEventListener('click', async () => {
   snakeDialog.showModal();
   try {
     if (!snakee) {
-      const { openSnakee } = await import('./snakee/ui.js?v=6');
+      const { openSnakee } = await import('./snakee/ui.js?v=7');
       snakee ??= openSnakee(snakeDialog, { lang: () => lang, soundOn: () => soundOn, toggleSound, beep, remember, recall });
     }
     if (snakeDialog.open) snakee.open();
