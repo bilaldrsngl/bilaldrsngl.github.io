@@ -23,7 +23,8 @@ const strings = {
     current: 'Şu anki bölüm', building: 'Geliştiriliyor', memoCourse: 'Kendi mobil uygulamam, önce Android',
     memoText: 'Fotoğraf ve videolarını dönen bir 3D dünyaya yerleştiren uygulama. Anılarını şehir şehir sakla, arkadaşlarınla ortak dünyalar kur ve her birini kimin göreceğini seç. Yalnızca şehir saklanır, tam konum asla.',
     memoAlt1: 'MemoSphere ana ekranı: 3D dünyada fotoğraflar', memoAlt2: 'MemoSphere keşfet ekranı, şehirlere göre anılar', memoAlt3: 'MemoSphere profil ekranı',
-    kasaTag: 'Satıldı', kasaCourse: 'Bir marketin satış sistemi',
+    memoName: 'MemoSphere Anı Uygulaması', kasaName: 'Market Kasa Otomasyonu', bebiName: 'BeBi Etkinlik Bilet Sistemi', cineName: 'CineGalaxy Sinema Otomasyonu',
+    kasaTag: 'Satıldı', kasaCourse: 'Kasa programı ve telefon uygulaması',
     kasaText: 'Bir market için geliştirip sattığım satış sistemi. Dokunmatik kasayı marketin sahibinin telefonuna bağlar, stok takibi yapar ve internet kesilince de satışa devam eder. Günün cirosu ve kârı hep elinin altındadır.',
     kasaAlt1: 'Market Kasa satış ekranı: sepet, hızlı tuşlar, büyük nakit ve kart düğmeleri', kasaAlt2: 'Market Kasa telefon uygulaması: günün cirosu ve kârı',
     bebiAlt: 'BeBi etkinlik listesi ve bilet kartları', bebiCourse: 'Web Programlama dersi projesi',
@@ -531,7 +532,7 @@ $('#lang').addEventListener('click', () => {
 
 const galleries = {
   memosphere: {
-    title: { en: 'MemoSphere', tr: 'MemoSphere' }, folder: 'images/memosphere', count: 4, size: [810, 1710],
+    title: { en: 'MemoSphere Memory App', tr: 'MemoSphere Anı Uygulaması' }, folder: 'images/memosphere', count: 4, size: [810, 1710],
     points: {
       en: ['Photos pop up over their cities while the globe spins; tap a city to open its memories.', 'The nearest city is found on the phone. Location and device details are removed before anything is uploaded.', 'Shared worlds have owners, admins and members, and people join by invitation.', 'Likes, comments, follows, blocking and reporting are built in, in Turkish and English.', 'Built with Flutter, Riverpod and Firebase. Automated tests cover the app and the database security rules.', 'Still in development and not in the store yet. The screens show sample data.'],
       tr: ['Dünya dönerken fotoğraflar şehirlerinin üstünde açılır, şehre dokununca oradaki anılar gelir.', 'En yakın şehir telefonda bulunur. Konum ve cihaz bilgileri yüklemeden önce silinir.', 'Ortak dünyalarda sahip, yönetici ve üye rolleri vardır, katılım davetle olur.', 'Beğeni, yorum, takip, engelleme ve şikâyet hazır. Türkçe ve İngilizce çalışır.', 'Flutter, Riverpod ve Firebase ile yazıldı. Otomatik testler uygulamayı ve veritabanı güvenlik kurallarını denetler.', 'Hâlâ geliştiriliyor, henüz mağazada değil. Ekranlarda örnek veri var.']
@@ -539,21 +540,21 @@ const galleries = {
   },
   // The first four screens are from the till, the rest from the phone.
   marketkasa: {
-    title: { en: 'Market Kasa', tr: 'Market Kasa' }, folder: 'images/marketkasa', count: 8, size: (i) => (i < 4 ? [1700, 956] : [720, 1558]),
+    title: { en: 'Market Kasa Point of Sale', tr: 'Market Kasa Otomasyonu' }, folder: 'images/marketkasa', count: 8, size: (i) => (i < 4 ? [1700, 956] : [720, 1558]),
     points: {
       en: ['One tap on cash or card closes the sale. Carts can wait, and the last receipt can be corrected.', 'An unknown barcode does not stop the queue: link it to a product or save a new one on the spot.', 'Stock is tracked for the products in the store.', 'Everything is saved on the checkout PC first. Waiting records go to the cloud when the connection returns, and the latest change wins.', 'Cashiers and managers have separate permissions, and only managers see profit. Reports export to Excel.', 'On the phone: scan with the camera, change prices, and take and crop product photos.', '18 automatic checks run before every release. The interface is in Turkish, and the screens show sample data.'],
       tr: ['Nakit ya da karta tek dokunuş satışı bitirir. Sepet bekletilir, son fiş sonradan düzeltilir.', 'Tanınmayan barkod sırayı durdurmaz: var olan ürüne bağlanır ya da ürün orada kaydedilir.', 'Marketteki ürünlerin stok takibi yapılır.', 'Her şey önce kasadaki bilgisayara yazılır. Bekleyen kayıtlar bağlantı gelince buluta gider, son yapılan değişiklik geçerli olur.', 'Kasiyer ve yöneticinin yetkileri ayrıdır, kârı sadece yöneticiler görür. Raporlar Excel’e aktarılır.', 'Telefonda: kamerayla barkod okutma, fiyat değiştirme, ürün fotoğrafı çekme ve kırpma.', 'Her sürümden önce 18 otomatik kontrol çalışır. Ekranlardaki veriler örnektir.']
     }
   },
   bebi: {
-    title: { en: 'BeBi', tr: 'BeBi' }, folder: 'images/bebi', count: 8, size: [1600, 790],
+    title: { en: 'BeBi Event Ticketing', tr: 'BeBi Etkinlik Bilet Sistemi' }, folder: 'images/bebi', count: 8, size: [1600, 790],
     points: {
       en: ['Visitors search events, add tickets to a cart and pay.', 'Managers handle events and users in an admin panel and see sales by category.', 'Built from scratch with PHP and MySQL on the server and plain JavaScript in the browser.', 'Prepared statements block SQL injection, and passwords are stored hashed.'],
       tr: ['Ziyaretçiler etkinlik arar, biletleri sepete ekler ve öder.', 'Yöneticiler panelden etkinlik ve kullanıcıları yönetir, satışları kategoriye göre görür.', 'Sunucuda PHP ve MySQL, tarayıcıda saf JavaScript ile sıfırdan yazıldı.', 'Hazırlanmış sorgular SQL enjeksiyonunu engeller, şifreler özetlenerek saklanır.']
     }
   },
   cinegalaxy: {
-    title: { en: 'CineGalaxy', tr: 'CineGalaxy' }, folder: 'images/cinegalaxy', count: 9, size: [1600, 783],
+    title: { en: 'CineGalaxy Cinema System', tr: 'CineGalaxy Sinema Otomasyonu' }, folder: 'images/cinegalaxy', count: 9, size: [1600, 783],
     points: {
       en: ['Movies, halls, sessions, tickets and users are modeled from ER diagrams with one-to-many and many-to-many relations.', 'Transactions and concurrency control prevent double-booked seats.', 'Joins and grouping calculate revenue and seat occupancy.', 'The schema is normalized to keep data from repeating.'],
       tr: ['Film, salon, seans, bilet ve kullanıcılar ER diyagramlarından bire çok ve çoka çok ilişkilerle modellendi.', 'Transaction ve eşzamanlılık kontrolü aynı koltuğun iki kez satılmasını önler.', 'Join ve gruplama sorguları geliri ve salon doluluğunu hesaplar.', 'Şema, veri tekrarını önlemek için normalize edildi.']
