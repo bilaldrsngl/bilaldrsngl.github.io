@@ -142,6 +142,16 @@ export class Snake {
       const sway = Math.sin((travelled - s) * 2.1) * WAVE * Math.min(1, s / 2);
       points.push([a.x + (b.x - a.x) * f + dz * sway, a.z + (b.z - a.z) * f - dx * sway]);
     }
+    // Round off sharp corners.
+    for (let pass = 0; pass < 3; pass++) {
+      let [px, pz] = points[0];
+      for (let i = 1; i < points.length - 1; i++) {
+        const [x, z] = points[i], next = points[i + 1];
+        points[i] = [(px + x * 2 + next[0]) / 4, (pz + z * 2 + next[1]) / 4];
+        px = x;
+        pz = z;
+      }
+    }
     const p = this.position.array, n = this.normal.array;
     for (let i = 0; i < rings; i++) {
       const s = i * SPACING;

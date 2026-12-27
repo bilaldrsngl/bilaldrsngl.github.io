@@ -1,13 +1,13 @@
 /* The window around SNAKEE: menu, score, sounds and controls. */
-import { createGame } from './game.js?v=6';
-import { SKINS } from './models.js';
+import { createGame } from './game.js?v=7';
+import { SKINS } from './models.js?v=7';
 
 const TEXT = {
   en: {
     play: 'Play', again: 'Play again', resume: 'Continue', menu: 'Menu', pause: 'Pause', sound: 'Sound', close: 'Close',
     paused: 'Paused', over: 'Game over', record: 'New record!', best: 'Best', score: 'Score', dash: 'Dash', bonus: 'bonus',
     tag: 'Eat apples, grow, reach the next island',
-    howKeys: 'Arrow keys or WASD choose the direction. Hold Space to dash.', howTouch: 'Drag anywhere to choose the direction. Hold the dash button to speed up.',
+    howKeys: 'Each press of an arrow key or WASD turns the snake that way. Hold Space to dash.', howTouch: 'Drag anywhere to choose the direction. Hold the dash button to speed up.',
     howBugs: 'Beetles hurt, but a dash squashes them.', skin: 'Snake', locked: (n) => `Opens at ${n} points`,
     meadow: 'Meadow', desert: 'Desert', snow: 'Snow', night: 'Night garden',
     magnet: 'Magnet', shield: 'Shield', star: 'Double score', heart: 'Extra heart',
@@ -18,7 +18,7 @@ const TEXT = {
     play: 'Oyna', again: 'Tekrar oyna', resume: 'Devam et', menu: 'Menü', pause: 'Duraklat', sound: 'Ses', close: 'Kapat',
     paused: 'Duraklatıldı', over: 'Oyun bitti', record: 'Yeni rekor!', best: 'Rekor', score: 'Skor', dash: 'Hızlan', bonus: 'bonus',
     tag: 'Elmaları ye, uza, sonraki adaya geç',
-    howKeys: 'Ok tuşları veya WASD yönü seçer. Boşluğa basılı tutunca hızlanırsın.', howTouch: 'Yön için ekranda parmağını sürükle. Hızlan düğmesine basılı tutunca atağa geçersin.',
+    howKeys: 'Ok tuşlarına veya WASD’ye her bastığında yılan o yöne döner. Boşluğa basılı tutunca hızlanırsın.', howTouch: 'Yön için ekranda parmağını sürükle. Hızlan düğmesine basılı tutunca atağa geçersin.',
     howBugs: 'Böcekler can yakar, ama hızlanırken onları ezersin.', skin: 'Yılan', locked: (n) => `${n} puanda açılır`,
     meadow: 'Çayır', desert: 'Çöl', snow: 'Kar', night: 'Gece bahçesi',
     magnet: 'Mıknatıs', shield: 'Kalkan', star: 'Çift puan', heart: 'Ek can',
@@ -232,15 +232,7 @@ export function openSnakee(dialog, site) {
   /* ---------- Controls ---------- */
 
   const KEYS = { ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] };
-  let held = []; // oldest first: of two opposite keys the newer one counts
-  function aimKeys() {
-    let x = 0, z = 0;
-    for (const code of held) { x = KEYS[code][0] || x; z = KEYS[code][1] || z; }
-    if (x || z) game.steer(x, z);
-    else game.input.held = false;
-  }
   function release() {
-    held = [];
     finger = null;
     stick.hidden = true;
     Object.assign(game.input, { x: 0, z: 0, held: false, dash: false });
@@ -254,14 +246,11 @@ export function openSnakee(dialog, site) {
     if (game.state.mode !== 'play') return;
     if (KEYS[event.code]) {
       event.preventDefault();
-      if (!held.includes(event.code)) { held.push(event.code); aimKeys(); }
+      if (!event.repeat) game.turnTo(...KEYS[event.code]);
     }
     if (event.code === 'Space' || event.key === 'Shift') { event.preventDefault(); game.input.dash = true; }
   });
   window.addEventListener('keyup', (event) => {
-    // macOS sends no keyup for keys let go while Cmd is down.
-    if (event.key === 'Meta') { held = []; aimKeys(); }
-    if (held.includes(event.code)) { held = held.filter((code) => code !== event.code); aimKeys(); }
     if (event.code === 'Space' || event.key === 'Shift') game.input.dash = false;
   });
 
@@ -298,7 +287,7 @@ export function openSnakee(dialog, site) {
       if (finger?.id !== event.pointerId) return;
       finger = null;
       stick.hidden = true;
-      aimKeys();
+      game.input.held = false;
     });
   }
   const dash = $('[data-do=dash]');
