@@ -1,5 +1,5 @@
 /* The window around SNAKEE: menu, score, sounds and controls. */
-import { createGame } from './game.js?v=5';
+import { createGame } from './game.js?v=6';
 import { SKINS } from './models.js';
 
 const TEXT = {
@@ -232,27 +232,36 @@ export function openSnakee(dialog, site) {
   /* ---------- Controls ---------- */
 
   const KEYS = { ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] };
-  const held = new Set();
+  let held = []; // oldest first: of two opposite keys the newer one counts
   function aimKeys() {
-    game.input.x = game.input.z = 0;
-    for (const code of held) { game.input.x += KEYS[code][0]; game.input.z += KEYS[code][1]; }
+    let x = 0, z = 0;
+    for (const code of held) { x = KEYS[code][0] || x; z = KEYS[code][1] || z; }
+    if (x || z) game.steer(x, z);
+    else game.input.held = false;
   }
   function release() {
-    held.clear();
+    held = [];
     finger = null;
     stick.hidden = true;
-    Object.assign(game.input, { x: 0, z: 0, dash: false });
+    Object.assign(game.input, { x: 0, z: 0, held: false, dash: false });
   }
-  dialog.addEventListener('keydown', (event) => {
+  // Listening on the window: a click can move the focus out of the game.
+  window.addEventListener('keydown', (event) => {
+    if (!dialog.open) return;
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.code === 'KeyP' && !event.repeat) { actions.pause(); return; }
     if (event.code === 'Escape' && game.state.mode === 'play') { event.preventDefault(); game.pause(); return; }
     if (game.state.mode !== 'play') return;
-    if (KEYS[event.code]) { event.preventDefault(); held.add(event.code); aimKeys(); }
+    if (KEYS[event.code]) {
+      event.preventDefault();
+      if (!held.includes(event.code)) { held.push(event.code); aimKeys(); }
+    }
     if (event.code === 'Space' || event.key === 'Shift') { event.preventDefault(); game.input.dash = true; }
   });
-  dialog.addEventListener('keyup', (event) => {
-    if (held.delete(event.code)) aimKeys();
+  window.addEventListener('keyup', (event) => {
+    // macOS sends no keyup for keys let go while Cmd is down.
+    if (event.key === 'Meta') { held = []; aimKeys(); }
+    if (held.includes(event.code)) { held = held.filter((code) => code !== event.code); aimKeys(); }
     if (event.code === 'Space' || event.key === 'Shift') game.input.dash = false;
   });
 
@@ -271,13 +280,18 @@ export function openSnakee(dialog, site) {
   });
   canvas.addEventListener('pointermove', (event) => {
     if (finger?.id !== event.pointerId) return;
-    let x = event.clientX - finger.x, y = event.clientY - finger.y;
+    const x = event.clientX - finger.x, y = event.clientY - finger.y;
     const size = Math.hypot(x, y);
     if (size < 8) return;
-    game.input.x = x / size;
-    game.input.z = y / size;
-    const reach = Math.min(size, 40) / size;
-    stick.firstElementChild.style.transform = `translate(${x * reach}px,${y * reach}px)`;
+    game.steer(x / size, y / size);
+    // The first point is pulled along, so turning back needs only a short move.
+    const extra = Math.max(0, size - 40) / size;
+    finger.x += x * extra;
+    finger.y += y * extra;
+    const box = dialog.getBoundingClientRect();
+    stick.style.left = `${finger.x - box.left}px`;
+    stick.style.top = `${finger.y - box.top}px`;
+    stick.firstElementChild.style.transform = `translate(${x * (1 - extra)}px,${y * (1 - extra)}px)`;
   });
   for (const type of ['pointerup', 'pointercancel']) {
     canvas.addEventListener(type, (event) => {
