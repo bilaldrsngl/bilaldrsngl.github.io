@@ -1,12 +1,15 @@
 /* SNAKEE rules, camera and effects. The page around it lives in ui.js. */
 import * as THREE from '../vendor/three.js';
 import { RADIUS, THEMES, createWorld, glowTexture } from './world.js';
-import { Snake, SKINS, COLORS, createItem, createBug, discard } from './models.js?v=8';
+import { Snake, SKINS, COLORS, createItem, createBug, discard } from './models.js?v=9';
 
-const TURN = 6.2, KEY_TURN = 3.5, START_LENGTH = 3.2, GROW = 0.6, COMBO_TIME = 4.5;
+const TURN = 6.2, KEY_TURN = 3.5, START_LENGTH = 3.2, GROW = 0.6, GROW_ENDLESS = 2, COMBO_TIME = 4.5, BUG_RISE = 0.9;
+// Endless mode: how close the head gets to its own body, and from which percentage on being boxed in ends the run.
+const BODY_GAP = 0.76, FULL = 30;
 const EDGE = RADIUS - 1;
 const TIMES = { magnet: 9, star: 10 };
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+const random = (from, to) => from + Math.random() * (to - from);
 const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
 
 export function createGame(canvas, { emit, calm = false }) {
@@ -68,7 +71,7 @@ export function createGame(canvas, { emit, calm = false }) {
   function enterWorld(level) {
     if (world) { scene.remove(world.group); world.dispose(); }
     theme = THEMES[level % THEMES.length];
-    world = createWorld(theme, level, glow);
+    world = createWorld(theme, state.endless ? 2 : level, glow);
     scene.add(world.group);
     canvas.style.background = `linear-gradient(${theme.sky})`;
     sun.color.set(theme.sun[0]);
@@ -85,24 +88,32 @@ export function createGame(canvas, { emit, calm = false }) {
     state.shown = state.length;
     path = Array.from({ length: 400 }, (_, i) => ({ x: -i * 0.1, z: 0 }));
     travelled = 0;
+    trail = [];
     bulges = [];
     items.forEach((item) => discard(item.group));
     bugs.forEach((bug) => discard(bug.group));
     items = [];
     bugs = [];
     for (let i = 0; i < 3; i++) addItem('apple');
-    const count = Math.min(state.level, 5);
-    for (let i = 0; i < count; i++) addBug();
+    state.nextBug = 1.2;
   }
 
-  function reset(mode) {
+  /* Endless mode: one island and no hearts. The body is solid, walls only turn the snake aside, and the run
+     ends when it has grown so long that it boxes itself in and cannot move on. Beetles make it longer,
+     squashing them makes it shorter. */
+
+  // How hard it is: by island, or by every ten apples in the endless mode.
+  const tier = () => state.endless ? Math.floor(state.total / 10) : state.level;
+  const bugCount = () => state.endless ? Math.min(1 + Math.floor(tier() / 3), 3) : Math.min(1 + state.level, 5);
+
+  function reset(mode, endless = false) {
     Object.assign(state, {
-      mode, level: 0, score: 0, hearts: 3, eaten: 0, total: 0, goal: 8, combo: 1, comboLeft: 0, energy: 1, dashing: false,
-      safe: 0, stun: 0, magnet: 0, star: 0, shield: false, length: START_LENGTH, shown: START_LENGTH, changing: 0, squashed: 0, best: 1
+      mode, endless, level: endless ? Math.floor(Math.random() * THEMES.length) : 0, score: 0, hearts: 3, eaten: 0, total: 0, goal: 8, combo: 1, comboLeft: 0, energy: 1, dashing: false,
+      safe: 0, stun: 0, magnet: 0, star: 0, shield: false, length: START_LENGTH, shown: START_LENGTH, changing: 0, squashed: 0, best: 1, slip: 0
     });
     items ??= [];
     bugs ??= [];
-    enterWorld(0);
+    enterWorld(state.level);
     placeSnake();
   }
 
@@ -135,15 +146,15 @@ export function createGame(canvas, { emit, calm = false }) {
   }
   function freeSpot(room, fromHead) {
     const body = bodyPoints(0, 0.8);
-    let x = 0, z = 0;
-    for (let i = 0; i < 80; i++) {
+    let x = 0, z = 0, ok = false;
+    for (let i = 0; i < 80 && !ok; i++) {
       const a = Math.random() * 7, r = Math.sqrt(Math.random()) * (EDGE - 0.8);
       x = Math.sin(a) * r;
       z = Math.cos(a) * r;
       const clear = (list, gap) => list.every((o) => Math.hypot(o.x - x, o.z - z) > gap + (o.r || 0));
-      if (Math.hypot(path[0].x - x, path[0].z - z) > fromHead && clear(world.obstacles, room) && clear(items, 1.6) && clear(body, 1)) break;
+      if (Math.hypot(path[0].x - x, path[0].z - z) > fromHead && clear(world.obstacles, room) && clear(items, 1.6) && clear(body, 1)) ok = true;
     }
-    return { x, z };
+    return { x, z, ok };
   }
   function addItem(type) {
     const item = createItem(type);
@@ -154,8 +165,12 @@ export function createGame(canvas, { emit, calm = false }) {
     items.push(item);
   }
   function addBug() {
+    const spot = freeSpot(1.2, 4.5);
+    if (!spot.ok) return;
     const bug = createBug();
-    Object.assign(bug, freeSpot(1.2, 5), { angle: Math.random() * 7, turn: 0, age: 0 });
+    Object.assign(bug, spot, { angle: Math.random() * 7, age: 0, life: random(8, 18), step: 0 });
+    decide(bug);
+    bug.group.position.y = -5;
     scene.add(bug.group);
     bugs.push(bug);
   }
@@ -186,18 +201,18 @@ export function createGame(canvas, { emit, calm = false }) {
       state.combo = state.comboLeft > 0 ? Math.min(state.combo + 1, 8) : 1;
       state.best = Math.max(state.best, state.combo);
       state.comboLeft = COMBO_TIME;
-      state.length = Math.min(state.length + GROW, 44);
+      state.length = state.endless ? state.length + GROW_ENDLESS : Math.min(state.length + GROW, 44);
       state.energy = Math.min(1, state.energy + 0.25);
       state.total++;
       points(type === 'gold' ? 50 : 10, x, z, type);
       emit('eat', { combo: state.combo, gold: type === 'gold' });
       if (type === 'apple') {
         state.eaten++;
-        if (state.eaten >= state.goal) { finishLevel(); return; }
+        if (!state.endless && state.eaten >= state.goal) { finishLevel(); return; }
         addItem('apple');
         if (state.total % 6 === 3) addItem('gold');
         if (state.total % 5 === 0) {
-          const choices = ['magnet', 'star', ...(state.shield ? [] : ['shield']), ...(state.hearts < 3 ? ['heart', 'heart'] : [])];
+          const choices = ['magnet', 'star', ...(state.shield ? [] : ['shield']), ...(state.hearts < 3 && !state.endless ? ['heart', 'heart'] : [])];
           addItem(choices[Math.floor(Math.random() * choices.length)]);
         }
       }
@@ -231,14 +246,36 @@ export function createGame(canvas, { emit, calm = false }) {
       emit('shieldLost', {});
       return false;
     }
+    if (state.endless) {
+      state.length += 2.5;
+      burst(x, 0.6, z, ['#ffffff', '#ffd257'], 18, 5);
+      say(emit('name', { type: 'longer' }), x, z, 'bug');
+      emit('hurt', { kind });
+      return false;
+    }
     state.hearts--;
     burst(x, 0.6, z, ['#ffffff', '#ffd257', '#ff5b5b'], 22, 5);
     emit('hurt', { kind });
     if (state.hearts > 0) return true;
+    finish('hearts');
+    return true;
+  }
+  function finish(reason) {
     state.mode = 'over';
     state.ended = 0;
-    emit('over', { ...state });
-    return true;
+    shake = 1;
+    emit('over', { ...state, reason, filled: filled() });
+  }
+  // Share of the island that the snake covers, in percent.
+  const filled = () => Math.min(100, Math.round(state.shown / (Math.PI * EDGE * EDGE) * 100));
+
+  // Endless mode: turns the head along whatever it touches.
+  function glide(nx, nz, dt) {
+    const dx = Math.sin(state.angle), dz = Math.cos(state.angle);
+    if (dx * nx + dz * nz >= 0) return;
+    const side = dx * nz - dz * nx >= 0 ? 1 : -1;
+    const along = Math.atan2(nz * side, -nx * side);
+    state.angle += clamp(wrap(along - state.angle), -9 * dt, 9 * dt);
   }
 
   function bounce(nx, nz, kind) {
@@ -275,7 +312,7 @@ export function createGame(canvas, { emit, calm = false }) {
     return choice;
   }
 
-  const speed = () => (4.3 + Math.min(state.level * 0.35, 2.4)) * (state.dashing ? 1.75 : input.brake && state.mode === 'play' ? 0.6 : 1);
+  const speed = () => (4.3 + Math.min(tier() * (state.endless ? 0.1 : 0.35), state.endless ? 1 : 2.4)) * (state.dashing ? 1.75 : input.brake && state.mode === 'play' ? 0.6 : 1);
 
   function moveSnake(dt) {
     const steering = Math.hypot(input.x, input.z) > 0.2;
@@ -302,25 +339,98 @@ export function createGame(canvas, { emit, calm = false }) {
       const nx = -head.x / far, nz = -head.z / far;
       head.x = -nx * EDGE;
       head.z = -nz * EDGE;
-      bounce(nx, nz, 'wall');
+      if (state.endless) glide(nx, nz, dt);
+      else bounce(nx, nz, 'wall');
     }
     for (const o of world.obstacles) {
       const dx = head.x - o.x, dz = head.z - o.z, d = Math.hypot(dx, dz) || 1, gap = o.r + 0.5;
       if (d >= gap) continue;
       head.x = o.x + dx / d * gap;
       head.z = o.z + dz / d * gap;
+      if (state.endless) { glide(dx / d, dz / d, dt); continue; }
       o.bump = 1;
       bounce(dx / d, dz / d, 'rock');
     }
-    travelled += step;
+    const moved = state.endless ? keepClear(head, step, dt) : step;
+    if (state.endless) {
+      if (moved < step * 0.3) state.angle += clamp(wrap(wayOut() - state.angle), -9 * dt, 9 * dt);
+      if (trapped(dt) && !auto) {
+        if (filled() >= FULL) { finish('full'); return; }
+        // Early on there is still plenty of island: let it slip over its own body once.
+        state.slip = 1;
+        trail = [];
+      }
+      if (moved < 0.002) return;
+    }
+    travelled += moved;
     path.unshift(head);
     let total = 0;
     for (let i = 1; i < path.length; i++) {
       total += Math.hypot(path[i].x - path[i - 1].x, path[i].z - path[i - 1].z);
-      if (total > 48) { path.length = i + 1; break; }
+      if (total > state.length + 4) { path.length = i + 1; break; }
     }
-    state.shown += clamp(state.length - state.shown, -dt * 20, dt * 1.6);
+    state.shown += clamp(state.length - state.shown, -dt * 20, dt * (state.endless ? 3 : 1.6));
     bulges = bulges.map((s) => s + dt * 9).filter((s) => s < state.shown);
+  }
+
+  // Keeps the head out of its own body and says how far it really came.
+  function keepClear(head, step, dt) {
+    const near = bodyPoints(2.3, 0.2).filter((p) => Math.hypot(p.x - head.x, p.z - head.z) < BODY_GAP + 0.3);
+    const before = path[0];
+    const gap = (at) => near.reduce((least, p) => Math.min(least, Math.hypot(p.x - at.x, p.z - at.z)), Infinity);
+    if (state.slip > 0) {
+      state.slip -= dt;
+      state.safe = Math.max(state.safe, 0.2);
+      if (state.slip <= 0 && gap(head) < BODY_GAP) state.slip = 0.1;
+      return Math.hypot(head.x - before.x, head.z - before.z);
+    }
+    for (let pass = 0; pass < 3; pass++) {
+      const p = near.reduce((a, b) => (a && Math.hypot(a.x - head.x, a.z - head.z) < Math.hypot(b.x - head.x, b.z - head.z) ? a : b), null);
+      if (!p) break;
+      const dx = head.x - p.x, dz = head.z - p.z, d = Math.hypot(dx, dz) || 1;
+      if (d >= BODY_GAP) break;
+      head.x = p.x + dx / d * BODY_GAP;
+      head.z = p.z + dz / d * BODY_GAP;
+      if (pass === 0) glide(dx / d, dz / d, dt);
+    }
+    // Squeezed between two sides: stay where it was.
+    const squeezed = gap(head) < Math.min(BODY_GAP - 0.03, gap(before)) || Math.hypot(head.x, head.z) > EDGE + 0.05
+      || world.obstacles.some((o) => Math.hypot(o.x - head.x, o.z - head.z) < o.r + 0.45);
+    if (squeezed) Object.assign(head, { x: before.x, z: before.z });
+    const moved = Math.hypot(head.x - before.x, head.z - before.z);
+    if (moved > step) {
+      head.x = before.x + (head.x - before.x) * step / moved;
+      head.z = before.z + (head.z - before.z) * step / moved;
+      return step;
+    }
+    return moved;
+  }
+
+  // True when the head has hardly left its place for two seconds.
+  let trail = [], trailTime = 0;
+  function trapped(dt) {
+    trailTime += dt;
+    if (trailTime < 0.1) return false;
+    trailTime = 0;
+    trail.push({ ...path[0] });
+    if (trail.length > 20) trail.shift();
+    const span = (axis) => Math.max(...trail.map((p) => p[axis])) - Math.min(...trail.map((p) => p[axis]));
+    return trail.length === 20 && span('x') < 0.9 && span('z') < 0.9;
+  }
+
+  // The nearest direction in which the head still fits.
+  function wayOut() {
+    const { x, z } = path[0];
+    const near = bodyPoints(2.3, 0.2).filter((p) => Math.hypot(p.x - x, p.z - z) < 1.6);
+    const gap = (px, pz) => near.reduce((least, p) => Math.min(least, Math.hypot(p.x - px, p.z - pz)), Infinity);
+    const now = gap(x, z);
+    for (let i = 0; i <= 24; i++) {
+      const a = state.angle + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * Math.PI / 12;
+      const px = x + Math.sin(a) * 0.3, pz = z + Math.cos(a) * 0.3;
+      if (gap(px, pz) >= Math.min(BODY_GAP, now + 0.05) && Math.hypot(px, pz) <= EDGE
+        && world.obstacles.every((o) => Math.hypot(o.x - px, o.z - pz) >= o.r + 0.5)) return a;
+    }
+    return state.angle;
   }
 
   function biteCheck() {
@@ -335,40 +445,63 @@ export function createGame(canvas, { emit, calm = false }) {
     state.length = state.shown = Math.max(START_LENGTH, hit.s);
   }
 
+  // A beetle picks something new to do every moment: stroll, dart off, or stop and look around.
+  function decide(bug) {
+    const dice = Math.random();
+    bug.pace = dice < 0.2 ? 0 : dice < 0.75 ? random(0.8, 1.6) : random(2.2, 3.2);
+    bug.wait = bug.pace > 2 ? random(0.3, 0.8) : random(0.4, 1.7);
+    bug.wish = bug.angle + random(-2.6, 2.6);
+  }
+
   function updateBugs(dt) {
     const { x, z } = path[0];
+    const body = bugs.length ? bodyPoints(1.2, 0.6) : [];
+    const blocked = (bx, bz) => Math.hypot(bx, bz) > EDGE - 0.4 || world.obstacles.some((o) => Math.hypot(o.x - bx, o.z - bz) < o.r + 0.7) || body.some((p) => Math.hypot(p.x - bx, p.z - bz) < 0.85);
     for (const bug of [...bugs]) {
       bug.age += dt;
-      bug.turn += (Math.random() - 0.5) * 9 * dt;
-      bug.turn *= 1 - dt;
-      bug.angle += bug.turn * dt;
-      const pace = 1.1 + Math.min(state.level, 6) * 0.12;
-      const nx = bug.x + Math.sin(bug.angle) * pace * dt, nz = bug.z + Math.cos(bug.angle) * pace * dt;
-      const blocked = Math.hypot(nx, nz) > EDGE - 0.4 || world.obstacles.some((o) => Math.hypot(o.x - nx, o.z - nz) < o.r + 0.7);
-      if (blocked) bug.angle += 3.2 * dt;
-      else { bug.x = nx; bug.z = nz; }
-      bug.group.position.set(bug.x, Math.abs(Math.sin(bug.age * 11)) * 0.05, bug.z);
-      bug.group.rotation.y = bug.angle;
-      bug.group.scale.setScalar(Math.min(1, bug.age * 2.5) * 0.95);
-      bug.legs.forEach((leg, i) => { leg.rotation.y = Math.sin(bug.age * 16 + i * 2.1) * 0.45; });
-      if (state.changing > 0 || state.mode !== 'play' || Math.hypot(bug.x - x, bug.z - z) > 0.98) continue;
+      const awake = bug.age > BUG_RISE && bug.age < bug.life;
+      if (awake) {
+        bug.wait -= dt;
+        if (bug.wait <= 0) decide(bug);
+        bug.angle += clamp(wrap(bug.wish - bug.angle), -7 * dt, 7 * dt);
+        const nx = bug.x + Math.sin(bug.angle) * bug.pace * dt, nz = bug.z + Math.cos(bug.angle) * bug.pace * dt;
+        // Something it is already touching must not hold it: it may always walk away.
+        if (!blocked(nx, nz) || blocked(bug.x, bug.z)) {
+          const far = Math.max(1, Math.hypot(nx, nz) / (EDGE - 0.3));
+          bug.x = nx / far;
+          bug.z = nz / far;
+        } else if (Math.abs(wrap(bug.wish - bug.angle)) < 0.2) bug.wish = bug.angle + random(1.6, 4.6);
+      }
+      // It digs itself out of the ground, and back in when its time is up.
+      const up = clamp(Math.min(bug.age / BUG_RISE, (bug.life + 0.6 - bug.age) / 0.6), 0, 1);
+      if (up < 1 && Math.random() < dt * 25) burst(bug.x, 0.1, bug.z, theme.tiles.concat(theme.soil), 1, 2);
+      if (up <= 0 && bug.age > bug.life) { remove(bugs, bug); continue; }
+      const walk = awake ? bug.pace : 0;
+      bug.step += walk * dt;
+      bug.group.position.set(bug.x, (up - 1) * 0.9 + Math.abs(Math.sin(bug.step * 9)) * 0.06, bug.z);
+      bug.group.rotation.y = bug.angle + (up < 1 ? Math.sin(bug.age * 30) * 0.15 : 0);
+      bug.legs.forEach((leg, i) => { leg.rotation.y = Math.sin(bug.step * 13 + i * 2.1) * 0.45; });
+      if (up < 1 || state.changing > 0 || state.mode !== 'play' || Math.hypot(bug.x - x, bug.z - z) > 0.98) continue;
       if (state.dashing) {
         burst(bug.x, 0.4, bug.z, [COLORS.bug, '#20202c', '#ffffff'], 30, 6);
         points(30, bug.x, bug.z, 'bug');
         state.squashed++;
+        if (state.endless) state.length = Math.max(START_LENGTH, state.length - 4);
         state.energy = Math.min(1, state.energy + 0.3);
         shake = Math.max(shake, 0.4);
         remove(bugs, bug);
         emit('squash', {});
       } else if (state.safe <= 0) {
         hurt('bug');
-        bug.angle = Math.atan2(bug.x - x, bug.z - z);
+        bug.wish = bug.angle = Math.atan2(bug.x - x, bug.z - z);
+        bug.pace = 3;
+        bug.wait = 0.6;
       }
     }
-    // Squashed beetles come back after a while.
-    if (bugs.length < Math.min(state.level, 5)) {
-      state.nextBug = (state.nextBug ?? 7) - dt;
-      if (state.nextBug <= 0) { state.nextBug = 7; addBug(); }
+    // A new one comes up somewhere else a random moment later.
+    if (bugs.length < bugCount() && (state.nextBug -= dt) <= 0) {
+      state.nextBug = random(0.8, 3.5);
+      addBug();
     }
   }
 
@@ -424,7 +557,7 @@ export function createGame(canvas, { emit, calm = false }) {
       moveSnake(dt);
       near = updateItems(dt);
       updateBugs(dt);
-      if (state.mode === 'play' && state.changing <= 0) biteCheck();
+      if (state.mode === 'play' && state.changing <= 0 && !state.endless) biteCheck();
       if (state.mode === 'idle') { state.hearts = 3; state.safe = 1; }
       if (state.dashing) burst(...(({ x, z }) => [x, 0.2, z])(bodyPoint(1)), ['#ffffff'], 1, 1.4);
     } else if (state.mode === 'over') {
@@ -434,7 +567,7 @@ export function createGame(canvas, { emit, calm = false }) {
         const end = bodyPoint(state.shown);
         const skin = SKINS.find((s) => s.id === state.skin);
         burst(end.x, 0.4, end.z, [skin.base, skin.belly], 2, 3);
-        state.shown = Math.max(0.8, state.shown - dt * Math.max(8, state.length / 1.2));
+        state.shown = Math.max(0.8, state.shown - dt * Math.max(8, state.length));
       }
     }
     snake.shape({ path, length: state.shown, travelled, angle: state.angle, bulges, time: clock, near, shield: state.shield }, dt);
@@ -523,14 +656,15 @@ export function createGame(canvas, { emit, calm = false }) {
     if (state.mode !== 'pause') for (; dt > 0; dt -= 1 / 60) update(Math.min(dt, 1 / 60));
     draw();
     state.guide = guide();
+    state.filled = filled();
     emit('frame', state);
   }
 
   return {
-    state, input, steer, turnKey, update, draw,
+    state, input, bugs: () => bugs, head: () => path[0], steer, turnKey, update, draw,
     dress(id) { state.skin = id; snake.dress(SKINS.find((s) => s.id === id)); },
     demo() { reset('idle'); },
-    play() { reset('play'); emit('level', { level: 0, theme: theme.id }); },
+    play(endless = false) { reset('play', endless); emit('level', { level: state.level, theme: theme.id }); },
     pause() { if (state.mode === 'play') { state.mode = 'pause'; emit('pause', {}); } },
     resume() { if (state.mode === 'pause') state.mode = 'play'; },
     run() { if (!frame) { last = performance.now(); frame = requestAnimationFrame(loop); } },

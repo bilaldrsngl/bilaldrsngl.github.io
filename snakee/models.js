@@ -17,7 +17,7 @@ function part(geometry, material, x = 0, y = 0, z = 0) {
   return object;
 }
 
-const SIDES = 16, RINGS = 260, SPACING = 0.18, THICK = 0.43, WAVE = 0.13;
+const SIDES = 16, RINGS = 900, SPACING = 0.18, THICK = 0.43, WAVE = 0.13;
 
 export class Snake {
   constructor() {
@@ -126,11 +126,14 @@ export class Snake {
 
   // `path` holds the points the head has passed, newest first; `travelled` is the distance so far.
   shape({ path, length, travelled, angle, bulges, time, near, shield }, dt) {
-    const rings = Math.max(4, Math.min(RINGS, Math.floor(length / SPACING) + 1));
+    // A very long snake gets its rings further apart instead of more of them.
+    const spacing = Math.max(SPACING, length / (RINGS - 1));
+    const rings = Math.max(4, Math.min(RINGS, Math.floor(length / spacing) + 1));
+    this.material.map.repeat.x = spacing / SPACING;
     const points = [];
     let segment = 0, start = 0, size = Math.hypot(path[0].x - path[1].x, path[0].z - path[1].z);
     for (let i = 0; i <= rings; i++) {
-      const s = i * SPACING;
+      const s = i * spacing;
       while (start + size < s && segment < path.length - 2) {
         start += size;
         segment++;
@@ -144,7 +147,7 @@ export class Snake {
     }
     const p = this.position.array, n = this.normal.array;
     for (let i = 0; i < rings; i++) {
-      const s = i * SPACING;
+      const s = i * spacing;
       const before = points[Math.max(0, i - 1)], after = points[i + 1];
       const tx = before[0] - after[0], tz = before[1] - after[1], t = Math.hypot(tx, tz) || 1;
       const rx = tz / t, rz = -tx / t;
