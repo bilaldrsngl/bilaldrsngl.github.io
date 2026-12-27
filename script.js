@@ -23,6 +23,9 @@ const strings = {
     current: 'Şu anki bölüm', building: 'Geliştiriliyor', memoCourse: 'Kendi mobil uygulamam, önce Android',
     memoText: 'Fotoğraf ve videolarını dönen bir 3D dünyaya yerleştiren uygulama. Anılarını şehir şehir sakla, arkadaşlarınla ortak dünyalar kur ve her birini kimin göreceğini seç. Yalnızca şehir saklanır, tam konum asla.',
     memoAlt1: 'MemoSphere ana ekranı: 3D dünyada fotoğraflar', memoAlt2: 'MemoSphere keşfet ekranı, şehirlere göre anılar', memoAlt3: 'MemoSphere profil ekranı',
+    kasaTag: 'Market için', kasaCourse: 'Bir marketin satış sistemi',
+    kasaText: 'Dokunmatik kasayı marketin sahibinin telefonuna bağlayan satış sistemi. İnternet kesilince satış sürer, telefondan değişen fiyat kasaya kendiliğinden gider, günün cirosu ve kârı hep elinin altındadır.',
+    kasaAlt1: 'Market Kasa satış ekranı: sepet, hızlı tuşlar, büyük nakit ve kart düğmeleri', kasaAlt2: 'Market Kasa telefon uygulaması: günün cirosu ve kârı',
     bebiAlt: 'BeBi etkinlik listesi ve bilet kartları', bebiCourse: 'Web Programlama dersi projesi',
     bebiText: 'Etkinlik biletleri için uçtan uca bir web uygulaması: arama, bilet alma ve kategori analizli yönetim paneli. Hazırlanmış sorgular ve şifre özetleme ile güvenli.',
     cineAlt: 'CineGalaxy vizyondaki filmler sayfası', cineCourse: 'Veritabanı Yönetim Sistemleri dersi projesi',
@@ -534,6 +537,14 @@ const galleries = {
       tr: ['Dünya dönerken fotoğraflar şehirlerinin üstünde açılır, şehre dokununca oradaki anılar gelir.', 'En yakın şehir telefonda bulunur. Konum ve cihaz bilgileri yüklemeden önce silinir.', 'Ortak dünyalarda sahip, yönetici ve üye rolleri vardır, katılım davetle olur.', 'Beğeni, yorum, takip, engelleme ve şikâyet hazır. Türkçe ve İngilizce çalışır.', 'Flutter, Riverpod ve Firebase ile yazıldı. Otomatik testler uygulamayı ve veritabanı güvenlik kurallarını denetler.', 'Hâlâ geliştiriliyor, henüz mağazada değil. Ekranlarda örnek veri var.']
     }
   },
+  // The first four screens are from the till, the rest from the phone.
+  marketkasa: {
+    title: { en: 'Market Kasa', tr: 'Market Kasa' }, folder: 'images/marketkasa', count: 8, size: (i) => (i < 4 ? [1700, 956] : [720, 1558]),
+    points: {
+      en: ['One tap on cash or card closes the sale. Carts can wait, and the last receipt can be corrected.', 'An unknown barcode does not stop the queue: link it to a product or save a new one on the spot.', 'Everything is saved on the checkout PC first. Waiting records go to the cloud when the connection returns, and the latest change wins.', 'Cashiers and managers have separate permissions, and only managers see profit. Reports export to Excel.', 'On the phone: scan with the camera, change prices, and take and crop product photos.', '18 automatic checks run before every release. The interface is in Turkish, and the screens show sample data.'],
+      tr: ['Nakit ya da karta tek dokunuş satışı bitirir. Sepet bekletilir, son fiş sonradan düzeltilir.', 'Tanınmayan barkod sırayı durdurmaz: var olan ürüne bağlanır ya da ürün orada kaydedilir.', 'Her şey önce kasadaki bilgisayara yazılır. Bekleyen kayıtlar bağlantı gelince buluta gider, son yapılan değişiklik geçerli olur.', 'Kasiyer ve yöneticinin yetkileri ayrıdır, kârı sadece yöneticiler görür. Raporlar Excel’e aktarılır.', 'Telefonda: kamerayla barkod okutma, fiyat değiştirme, ürün fotoğrafı çekme ve kırpma.', 'Her sürümden önce 18 otomatik kontrol çalışır. Ekranlardaki veriler örnektir.']
+    }
+  },
   bebi: {
     title: { en: 'BeBi', tr: 'BeBi' }, folder: 'images/bebi', count: 8, size: [1600, 790],
     points: {
@@ -578,7 +589,7 @@ document.querySelectorAll('[data-open]').forEach((button) => button.addEventList
   $('#viewer-title').textContent = gallery.title[lang];
   track.replaceChildren(...Array.from({ length: slides }, (_, i) => {
     const link = document.createElement('a');
-    const image = new Image(...gallery.size);
+    const image = new Image(...(typeof gallery.size === 'function' ? gallery.size(i) : gallery.size));
     link.href = `${gallery.folder}/${i + 1}.webp`;
     link.target = '_blank';
     link.rel = 'noopener';

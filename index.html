@@ -17,7 +17,7 @@
 <script>
 try { if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('night'); } catch (e) {}
 </script>
-<link rel="stylesheet" href="styles.css?v=14">
+<link rel="stylesheet" href="styles.css?v=15">
 </head>
 <body>
 <a class="skip" href="#projects" data-i18n="skip">Skip to projects</a>
@@ -87,6 +87,20 @@ try { if (localStorage.getItem('theme') === 'dark') document.documentElement.cla
         <p data-i18n="memoText">An app that places your photos and videos on a spinning 3D globe. Save memories by city, build shared worlds with friends, and choose who sees each one. Only the city is kept, never the exact place.</p>
         <p class="tech">Flutter / Dart / Firebase</p>
         <button type="button" class="btn gold" data-open="memosphere" data-i18n="look">Look inside</button>
+      </div>
+    </article>
+    <article class="level wide">
+      <p class="tag"><span data-i18n="kasaTag">For a store</span><span>Windows + Android</span></p>
+      <div class="till">
+        <img src="images/marketkasa/1.webp" width="1700" height="956" loading="lazy" alt="Market Kasa checkout: cart, quick keys and large cash and card buttons" data-i18n-alt="kasaAlt1">
+        <img src="images/marketkasa/5.webp" width="720" height="1558" loading="lazy" alt="Market Kasa phone app with today's revenue and profit" data-i18n-alt="kasaAlt2">
+      </div>
+      <div class="body">
+        <h3>Market Kasa</h3>
+        <p class="course" data-i18n="kasaCourse">Point of sale for a grocery store</p>
+        <p data-i18n="kasaText">A touchscreen checkout that links to the owner's phone. Sales go on when the internet drops, a price changed on the phone reaches the till by itself, and the day's revenue and profit are always at hand.</p>
+        <p class="tech">JavaScript / C# / .NET / Java / Firebase</p>
+        <button type="button" class="btn gold" data-open="marketkasa" data-i18n="look">Look inside</button>
       </div>
     </article>
     <div class="levels">
@@ -198,6 +212,6 @@ try { if (localStorage.getItem('theme') === 'dark') document.documentElement.cla
 <dialog id="snake" aria-label="SNAKEE"></dialog>
 <dialog id="arcade"></dialog>
 
-<script src="script.js?v=14"></script>
+<script src="script.js?v=15"></script>
 </body>
 </html>
