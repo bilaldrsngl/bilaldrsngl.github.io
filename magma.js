@@ -575,8 +575,10 @@
   }
   function greeting() {
     if (pokes) return say('Still here? I warned you.', 'Hâlâ burada mısın? Seni uyardım.');
-    if (recall(CROWN) === '1') return say('You have my crown. At least do not disturb me.', 'Tacımı aldın, bari beni rahatsız etme.');
-    return visits++ ? say('You again? Do not disturb me.', 'Yine mi sen? Beni rahatsız etme.') : say('Do not disturb me.', 'Beni rahatsız etme.');
+    if (visits++) return say('You again? Do not disturb me.', 'Yine mi sen? Beni rahatsız etme.');
+    return recall(CROWN) === '1'
+      ? say('Who are you? Wait, you took my crown! Do not disturb me.', 'Sen kimsin? Dur, tacımı alan sensin! Beni rahatsız etme.')
+      : say('Who are you? Do not disturb me.', 'Sen kimsin? Beni rahatsız etme.');
   }
   function hideEyes() { clearTimeout(timer); eyes.classList.remove('up'); bubble.classList.remove('show'); }
   function showEyes() {
