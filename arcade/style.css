@@ -135,6 +135,7 @@ header>b{font:600 26px/1 var(--px)}
  #stage.tower .info{width:190px;flex-direction:column;align-items:stretch;gap:5px;padding:6px;font-size:14px;max-height:100%;overflow:auto}
  #stage.tower .info .btn{min-height:42px;flex:none;font-size:15px}
  #panel>.btn[data-do=play],#panel>.row{position:sticky;bottom:0;z-index:1}
+ #panel:has(.scores)>.row{position:static}
  #panel p:not(.score,.lead){font-size:15px;line-height:1.3}.pick .stars{display:none}
 }
 .opts .stars{justify-content:center}

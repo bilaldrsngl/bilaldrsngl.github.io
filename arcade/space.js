@@ -167,7 +167,7 @@ App.games.space = (() => {
     fx.burst(me.x, me.y, ['#ff4d3a', '#ffd257', '#fff'], 26, 2.4); App.beep([240, 160, 90], .09, 'sawtooth', .05);
     if (me.hp > 0) return;
     fx.burst(me.x, me.y, ['#fff', '#8fe3ff', '#ffb03a'], 60, 3.4, 3); bank();
-    App.end(`<h1>${L('Ship down', 'Gemi düştü')}</h1><p class="score">${score}</p><p class="lead">${record ? L('New record!', 'Yeni rekor!') : L('Best', 'Rekor') + ' ' + saved.best}</p><p>${L(`You shot ${kills} beetles and earned ${earned} coins. Spend them in the hangar for a stronger start.`, `${kills} böcek vurdun, ${earned} altın kazandın. Hangarda harcarsan sonraki uçuşa daha güçlü başlarsın.`)}</p><div class="row"><button class="btn gold" data-do="hangar">${L('Hangar', 'Hangar')}</button><button class="btn" data-do="play">${L('Play again', 'Tekrar oyna')}</button>${MENU}</div>`);
+    App.end(`<h1>${L('Ship down', 'Gemi düştü')}</h1><p class="score">${score}</p><p class="lead">${record ? L('New record!', 'Yeni rekor!') : L('Best', 'Rekor') + ' ' + saved.best}</p><p>${L(`You shot ${kills} beetles and earned ${earned} coins. Spend them in the hangar for a stronger start.`, `${kills} böcek vurdun, ${earned} altın kazandın. Hangarda harcarsan sonraki uçuşa daha güçlü başlarsın.`)}</p><div class="row"><button class="btn gold" data-do="hangar">${L('Hangar', 'Hangar')}</button><button class="btn" data-do="play">${L('Play again', 'Tekrar oyna')}</button>${MENU}</div>`, '', 'space');
   }
   function damage(f, n) {
     if (f.head) { f.hit = 5; damage(f.head, n * .6); return; }
@@ -340,7 +340,7 @@ App.games.space = (() => {
   function menu() {
     App.panel(`<h1>${App.cur.title}</h1><p class="lead">${L('Clear the waves, beat the boss, grow stronger.', 'Dalgaları geç, devi yen, gemini güçlendir.')}</p>
       <div class="picks">${SHIPS.map((s) => { const open = s.from <= saved.reach; return `<button class="pick" data-do="ship" data-k="${s.id}" aria-pressed="${s === ship}" ${open ? '' : 'disabled'}><canvas data-pic="${s.id}"></canvas><b>${s.name}</b>${open ? s.text : L(`Reach sector ${s.from}`, `${s.from}. sektöre ulaş`)}</button>`; }).join('')}</div>
-      <div class="row"><button class="btn gold" data-do="play">${L('Play', 'Oyna')}</button><button class="btn" data-do="hangar">${L('Hangar', 'Hangar')}</button></div>${saved.best ? `<p class="lead">${L('Best', 'Rekor')} ${saved.best}</p>` : ''}
+      <div class="row"><button class="btn gold" data-do="play">${L('Play', 'Oyna')}</button><button class="btn" data-do="hangar">${L('Hangar', 'Hangar')}</button>${SCORES}</div>${saved.best ? `<p class="lead">${L('Best', 'Rekor')} ${saved.best}</p>` : ''}
       <p>${touch ? L('Drag your finger: the ship follows and shoots by itself. Tap Bomb when it gets tight.', 'Parmağını sürükle, gemi seni izler ve kendi ateş eder. Sıkışınca Bomba düğmesine bas.') : L('Fly with the mouse or the arrow keys, the ship shoots by itself. Space drops a bomb.', 'Fareyle ya da ok tuşlarıyla uç, gemi kendi ateş eder. Boşluk tuşu bomba atar.')}</p>`, 'side');
     for (const s of SHIPS) paint(s.id, s.img);
   }
@@ -377,6 +377,7 @@ App.games.space = (() => {
   }
   return {
     title: L('Space battle', 'Uzay savaşı'), reset, update, draw, menu,
+    boards: () => [{ id: 'space', show: String, best: saved.best }],
     act(d, data) {
       if (d === 'ship') { ship = SHIPS.find((s) => s.id === data.k); saved.ship = ship.id; store(); menu(); }
       else if (d === 'hangar') hangar('menu');
