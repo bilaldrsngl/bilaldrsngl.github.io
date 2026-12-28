@@ -76,6 +76,30 @@ globalThis.Scores = (() => {
     keep();
   }
 
+  /* ---------- House players ---------- */
+
+  // Made-up records that Bilal wanted on every table. They live only here, not in the database. Melek's are high on purpose, but a better record passes them.
+  const HOUSE = {
+    'snakee-islands': [38640, ['Orkun', 17430], ['Ayşegül', 12950], ['Recep', 9780]],
+    'snakee-endless': [27310, ['Recep', 13210], ['Orkun', 10870], ['Ayşegül', 8460]],
+    space: [684200, ['Orkun', 286900], ['Recep', 198450], ['Ayşegül', 153200]],
+    'tower-0': [73, ['Recep', 41], ['Ayşegül', 36], ['Orkun', 31]],
+    'tower-1': [68, ['Ayşegül', 38], ['Orkun', 33], ['Recep', 27]],
+    'tower-2': [61, ['Orkun', 34], ['Recep', 29], ['Ayşegül', 24]],
+    'memory-time': [82, ['Ayşegül', 47], ['Orkun', 41], ['Recep', 36]]
+  };
+  // The daily puzzle has a new board every day, so its numbers come from the date.
+  function daily(id) {
+    let s = 7; for (const ch of id) s = (s * 31 + ch.charCodeAt(0)) % 2147483647;
+    const next = (from, to) => { s = s * 16807 % 2147483647; return from + s % (to - from + 1); };
+    const names = ['Orkun', 'Recep', 'Ayşegül'], first = next(0, 2);
+    return [next(11, 12) * 10000 + next(31, 44), ...[[15, 17], [18, 20], [21, 24]].map(([a, b], i) => [names[(first + i) % 3], next(a, b) * 10000 + next(55 + i * 12, 70 + i * 14)])];
+  }
+  function house(board) {
+    const [first, ...others] = HOUSE[board.id] || (board.id.startsWith('memory-daily-') ? daily(board.id) : []);
+    return first ? [['Melek', first], ...others].map(([name, score]) => ({ name, score })) : [];
+  }
+
   /* ---------- What the page shows ---------- */
 
   const make = (tag, className, text) => { const e = document.createElement(tag); if (className) e.className = className; if (text !== undefined) e.textContent = text; return e; };
@@ -112,8 +136,9 @@ globalThis.Scores = (() => {
       else if (waiting()) { foot.append(form(t.add)); list.before(foot); } // Above the list, or a phone would hide it below.
       else if (me.sent[board.id]) foot.append(button('sc-link', t.rename, () => { foot.replaceChildren(form(t.save, refresh)); foot.querySelector('input').focus(); }));
       try {
-        const found = await top(board, rows), mine = me.sent[board.id]?.[0];
-        const outside = mine && !found.some((r) => r.id === me.id) ? await place(board, mine) : 0;
+        const real = await top(board, rows), mine = me.sent[board.id]?.[0], others = house(board);
+        const found = [...others, ...real].sort((a, b) => (a.score === b.score ? 0 : better(board, a.score, b.score) ? -1 : 1)).slice(0, rows);
+        const outside = mine && !found.some((r) => r.id === me.id) ? await place(board, mine) + others.filter((r) => better(board, r.score, mine)).length : 0;
         if (!current()) return;
         list.replaceChildren(...found.map((r) => row(1 + found.findIndex((o) => o.score === r.score), r))); // Equal scores share a place.
         if (outside) list.append(row(outside, { id: me.id, name: me.name, score: mine }));
