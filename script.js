@@ -620,7 +620,7 @@ $('#snake-open').addEventListener('click', async () => {
   snakeDialog.showModal();
   try {
     if (!snakee) {
-      const { openSnakee } = await import('./snakee/ui.js?v=9');
+      const { openSnakee } = await import('./snakee/ui.js?v=10');
       snakee ??= openSnakee(snakeDialog, { lang: () => lang, soundOn: () => soundOn, toggleSound, beep, remember, recall });
     }
     if (snakeDialog.open) snakee.open();
@@ -638,7 +638,7 @@ document.querySelectorAll('[data-game]').forEach((button) => button.addEventList
   const name = button.querySelector('span').textContent;
   frame.title = name;
   arcade.setAttribute('aria-label', name);
-  frame.src = `arcade/index.html?v=2&lang=${lang}&sound=${soundOn ? 1 : 0}#${button.dataset.game}`;
+  frame.src = `arcade/index.html?v=3&lang=${lang}&sound=${soundOn ? 1 : 0}#${button.dataset.game}`;
   frame.addEventListener('load', () => frame.focus());
   arcade.replaceChildren(frame);
   arcade.showModal();

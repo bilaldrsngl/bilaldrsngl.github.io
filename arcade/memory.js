@@ -190,7 +190,7 @@ App.games.memory = (() => {
     if (first) { saved.days[puzzle] = [moves, Math.ceil(time / 60)]; saved.days = Object.fromEntries(Object.entries(saved.days).sort().slice(-400)); App.save('memory', saved); }
     const [m, s] = saved.days[puzzle], n = streakDays();
     heroes[0].happy = true; heroes[0].vy = -2; confetti();
-    App.end(`<h1>${showDay(puzzle)}</h1>${stars(rating(m))}<p class="lead">${first ? '' : `${L('This try', 'Bu deneme')}: ${moves} ${L('moves', 'hamle')}. ${L('Your first', 'İlk denemen')}: `}${m} ${L('moves', 'hamle')}, ${seconds(s)}</p><p>${n > 1 ? L(`${n} days in a row. `, `${n} gündür üst üste oynuyorsun. `) : ''}${L('A new puzzle comes tomorrow.', 'Yeni bulmaca yarın gelecek.')}</p><div class="row"><button class="btn gold" data-do="copy" data-k="${puzzle}">${L('Copy result', 'Sonucu kopyala')}</button>${MENU}</div>`);
+    App.end(`<h1>${showDay(puzzle)}</h1>${stars(rating(m))}<p class="lead">${first ? '' : `${L('This try', 'Bu deneme')}: ${moves} ${L('moves', 'hamle')}. ${L('Your first', 'İlk denemen')}: `}${m} ${L('moves', 'hamle')}, ${seconds(s)}</p><p>${n > 1 ? L(`${n} days in a row. `, `${n} gündür üst üste oynuyorsun. `) : ''}${L('A new puzzle comes tomorrow.', 'Yeni bulmaca yarın gelecek.')}</p><div class="row"><button class="btn gold" data-do="copy" data-k="${puzzle}">${L('Copy result', 'Sonucu kopyala')}</button>${MENU}</div>`, '', `memory-daily-${puzzle}`);
   }
   async function copy(button, d) {
     const [m, s] = saved.days[d], text = `${L('Memory cards', 'Hafıza kartları')}, ${showDay(d)}\n${'★'.repeat(rating(m))}${'☆'.repeat(3 - rating(m))} ${m} ${L('moves', 'hamle')}, ${seconds(s)}\n${new URL('../', location.href).href}`;
@@ -213,7 +213,7 @@ App.games.memory = (() => {
   }
   function timeUp() {
     time = 0; hud(); const rec = total > 0 && record(key(), total); if (rec) confetti(); else App.beep([330, 262, 196], .14); cards.forEach((c) => flip(c, true));
-    App.end(`<h1>${L('Time is up', 'Süre bitti')}</h1><p class="score">${total}</p><p class="lead">${L('pairs', 'eş')}. ${rec ? L('New record!', 'Yeni rekor!') : `${L('Best', 'Rekor')} ${saved.best[key()] || 0}`}</p><p>${L(`You reached board ${round + 1}.`, `${round + 1}. masaya ulaştın.`)}</p><div class="row">${again()}</div>`);
+    App.end(`<h1>${L('Time is up', 'Süre bitti')}</h1><p class="score">${total}</p><p class="lead">${L('pairs', 'eş')}. ${rec ? L('New record!', 'Yeni rekor!') : `${L('Best', 'Rekor')} ${saved.best[key()] || 0}`}</p><p>${L(`You reached board ${round + 1}.`, `${round + 1}. masaya ulaştın.`)}</p><div class="row">${again()}</div>`, '', 'memory-time');
   }
   function backdrop() {
     ground = App.H - Math.max(13, Math.round(56 / App.scale));
@@ -244,6 +244,14 @@ App.games.memory = (() => {
   }
   const rules = () => `<div class="seg">${[['triple', L('Match three', 'Üçlü eş')], ['moving', L('Moving cards', 'Gezen kartlar')]].map(([k, n]) => `<button type="button" data-do="${k}" data-k="${k}" aria-pressed="${saved[k]}">${n}</button>`).join('')}</div>`;
   const seg = (what, list) => `<div class="seg">${list.map(([k, n]) => `<button type="button" data-do="${what}" data-k="${k}" aria-pressed="${saved[what] === k}">${n}</button>`).join('')}</div>`;
+  // Two boards: today's puzzle, where moves count first and then seconds, and the time mode with any rules.
+  function boards() {
+    const date = App.state === 'over' && puzzle ? puzzle : day(), first = saved.days[date], times = Object.entries(saved.best).filter(([k]) => k.startsWith('time')).map(([, n]) => n);
+    return [
+      { id: `memory-daily-${date}`, label: MODES.daily, lower: true, best: first && first[0] * 10000 + Math.min(first[1], 9999), show: (n) => `${Math.floor(n / 10000)} ${L('moves', 'hamle')}, ${seconds(n % 10000)}`, note: showDay(date) },
+      { id: 'memory-time', label: MODES.time, best: Math.max(0, ...times), show: (n) => `${n} ${L('pairs', 'eş')}` }
+    ];
+  }
   function menu() {
     const b = saved.best, best = saved.mode === 'solo' && b[key()] ? `${L('Best', 'Rekor')} ${b[key()]} ${L('moves', 'hamle')}` : saved.mode === 'time' && b[key()] ? `${L('Best', 'Rekor')} ${b[key()]} ${L('pairs', 'eş')}` : saved.mode === 'robot' && b['wins-' + saved.size] ? L(`You beat it ${b['wins-' + saved.size]} times`, `Robotu ${b['wins-' + saved.size]} kez yendin`) : '';
     const daily = saved.mode === 'daily', today = saved.days[day()], run = streakDays();
@@ -251,10 +259,10 @@ App.games.memory = (() => {
     const body = daily ? `<p class="lead">${showDay(day())}${run > 1 ? `<br>${L(`${run} days in a row`, `${run} gündür üst üste`)}` : ''}</p>${today ? `${stars(rating(today[0]))}<p>${L('Solved', 'Çözdün')}: ${today[0]} ${L('moves', 'hamle')}, ${seconds(today[1])}</p>` : ''}`
       : `${saved.mode === 'time' ? '' : seg('size', Object.entries(SIZES).map(([k, v]) => [k, v[0]]))}${rules()}${seg('deck', [['fruit', L('Fruit', 'Meyve')], ['animals', L('Animals', 'Hayvan')], ['flags', L('Flags', 'Bayrak')], ['space', L('Space', 'Uzay')], ['cards', L('Cards', 'İskambil')], ['world', L('Beetles', 'Böcekler')]])}`;
     App.panel(`<h1>${App.cur.title}</h1><div class="opts">${seg('mode', Object.entries(MODES))}<p>${ABOUT[saved.mode]}</p>${body}</div>
-      <button class="btn gold" data-do="play">${daily && today ? L('Play again', 'Tekrar oyna') : L('Play', 'Oyna')}</button>${best ? `<p class="lead">${best}</p>` : ''}${notes.map((n) => `<p>${n}</p>`).join('')}`, 'side');
+      <div class="row"><button class="btn gold" data-do="play">${daily && today ? L('Play again', 'Tekrar oyna') : L('Play', 'Oyna')}</button>${daily || saved.mode === 'time' ? SCORES : ''}</div>${best ? `<p class="lead">${best}</p>` : ''}${notes.map((n) => `<p>${n}</p>`).join('')}`, 'side');
   }
   return {
-    title: L('Memory cards', 'Hafıza kartları'), reset, update, draw, menu,
+    title: L('Memory cards', 'Hafıza kartları'), reset, update, draw, menu, boards, board: () => (saved.mode === 'time' ? 'memory-time' : ''),
     act(d, data) { if (d === 'copy') { copy($('#panel [data-do=copy]'), data.k); return; } saved[d] = d === 'triple' || d === 'moving' ? !saved[d] : data.k; App.save('memory', saved); if (data.go) { App.play(); return; } reset(true); menu(); $(`#panel [data-do=${d}][data-k=${data.k}]`)?.focus(); },
     fit: (w) => (w < 720 ? 3 : 4),
     resized() { backdrop(); if (cards.length && $('#board').childElementCount) fitBoard(); },
