@@ -1,7 +1,7 @@
 'use strict';
 
-/* The secret in the magma. Two eyes peek out of the lava below the contact form; poke them three
-   times and Kor, the keeper of the magma, comes up. Snowballs beat him, his chest holds a crown
+/* The secret in the magma. Two eyes come out of the lava below the contact form and ask to be left
+   alone. Poke them: two warnings, and at the third poke Kor, the keeper of the magma, comes up. Snowballs beat him, his chest holds a crown
    that the character on the opening screen wears from then on.
    Uses $, lang, beep, remember, recall, reducedMotion, game and form from script.js. */
 (() => {
@@ -563,34 +563,51 @@
 
   /* ---------- The eyes ---------- */
 
-  let pokes = 0, timer = 0, seen = false;
+  let pokes = 0, visits = 0, timer = 0, seen = false;
   const pupils = eyes.querySelectorAll('.pupil');
-  function hideEyes() { clearTimeout(timer); eyes.classList.remove('up'); }
+  const bubble = $('#lava-say');
+  function speak(text) {
+    bubble.textContent = text;
+    bubble.classList.add('show');
+    // The eyes move while they come up, but only up and down, so their place across is known.
+    const half = bubble.offsetWidth / 2 + 8;
+    bubble.style.left = `${clamp(eyes.offsetLeft + eyes.offsetWidth / 2, half, lava.clientWidth - half)}px`;
+  }
+  function greeting() {
+    if (pokes) return say('Still here? I warned you.', 'Hâlâ burada mısın? Seni uyardım.');
+    if (visits++) return say('You again? Do not disturb me.', 'Yine mi sen? Beni rahatsız etme.');
+    return recall(CROWN) === '1'
+      ? say('Who are you? Wait, you took my crown! Do not disturb me.', 'Sen kimsin? Dur, tacımı alan sensin! Beni rahatsız etme.')
+      : say('Who are you? Do not disturb me.', 'Sen kimsin? Beni rahatsız etme.');
+  }
+  function hideEyes() { clearTimeout(timer); eyes.classList.remove('up'); bubble.classList.remove('show'); }
   function showEyes() {
     if (state !== 'off' || !seen) return;
-    eyes.style.left = `${between(8, 92)}%`;
+    eyes.style.left = `${between(12, 88)}%`;
     eyes.classList.add('up');
+    speak(greeting());
+    stay();
+  }
+  // He goes under again after a while, unless motion is unwanted or the keyboard is on him.
+  function stay() {
     clearTimeout(timer);
-    // He goes under again after a while, unless motion is unwanted or the keyboard is on him.
-    if (!reducedMotion.matches) timer = setTimeout(() => { if (document.activeElement !== eyes) { hideEyes(); scheduleEyes(between(2500, 5000)); } }, 6500);
+    if (!reducedMotion.matches) timer = setTimeout(() => { if (!eyes.matches(':focus-visible')) { hideEyes(); scheduleEyes(between(4000, 7000)); } }, 9000);
   }
   function scheduleEyes(delay) { clearTimeout(timer); timer = setTimeout(showEyes, delay); }
 
   eyes.addEventListener('click', () => {
     if (state !== 'off') return;
     pokes++;
-    const bubble = $('#lava-say');
-    bubble.textContent = [say('Hm?', 'Hı?'), say('Grrr... Stop it!', 'Grrr... Dürtme!'), ''][pokes - 1];
-    beep([[196, 165], [147, 110]][pokes - 1] ?? [98], 0.12, 'sawtooth');
+    beep([[196, 165], [147, 110], [98]][pokes - 1], 0.12, 'sawtooth');
     if (pokes >= 3) { pokes = 0; open(); return; }
-    const box = eyes.getBoundingClientRect(), half = bubble.offsetWidth / 2 + 8;
-    bubble.style.left = `${clamp(box.left + box.width / 2, half, lava.clientWidth - half)}px`;
-    bubble.classList.remove('show');
-    void bubble.offsetWidth; // restart the animation
-    bubble.classList.add('show');
-    if (reducedMotion.matches) return;
-    hideEyes();
-    scheduleEyes(pokes === 1 ? 900 : 700);
+    eyes.classList.add('up');
+    speak(pokes === 1
+      ? say('Hey! Disturb me two more times and you will be sorry.', 'Hey! İki kere daha rahatsız edersen fena olur.')
+      : say('Last warning! Once more and I am coming up.', 'Son uyarı! Bir daha dokunursan yukarı çıkarım.'));
+    eyes.classList.remove('angry');
+    void eyes.offsetWidth; // restart the animation
+    eyes.classList.add('angry');
+    stay();
   });
   eyes.addEventListener('focus', () => { if (state === 'off' && !eyes.classList.contains('up')) showEyes(); });
   // The pupils follow the mouse.
@@ -604,8 +621,8 @@
   new IntersectionObserver(([entry]) => {
     visible = seen = entry.isIntersecting;
     if (state !== 'off') { run(); return; }
-    if (seen) scheduleEyes(1600); else { hideEyes(); pokes = 0; }
-  }, { threshold: 0.3 }).observe(lava);
+    if (seen) scheduleEyes(350); else { hideEyes(); pokes = 0; }
+  }, { threshold: 0.5 }).observe(lava);
 
   // For scripted test players.
   window.magmaTest = () => ({ state, boss, lives, fires, gift, W, H, SCALE, topOf: boss ? topOf() : 0, time, fightOver });

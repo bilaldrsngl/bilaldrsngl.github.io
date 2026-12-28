@@ -92,8 +92,8 @@ section:not(.hero){padding-block:clamp(64px,8vw,96px)}
 .about,.bonus,.contact{--course:#ffd257}
 section.contact{padding-bottom:300px;transition:padding-bottom .8s steps(24)}
 section.contact.fight{padding-bottom:470px}
-.lava{position:absolute;inset:auto 0 0;height:200px;overflow:hidden;pointer-events:none}
-.lava::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent,rgb(255 106 26/.45))}
+.lava{position:absolute;inset:auto 0 0;height:290px;overflow:hidden;pointer-events:none}
+.lava::before{content:"";position:absolute;inset:auto 0 0;height:200px;background:linear-gradient(transparent,rgb(255 106 26/.45))}
 .lava>i{position:absolute;inset:auto 0 0 -320px;height:150px;background:url(images/layers/lava-back.svg) repeat-x;animation:flow 14s steps(40) infinite}
 .lava>i~i{height:122px;background-image:url(images/layers/lava-front.svg);animation-duration:9s;animation-direction:reverse}
 .lava>b{position:absolute;bottom:110px;width:8px;height:8px;background:#ffb52e;animation:ember 5s steps(30) infinite}
@@ -103,12 +103,14 @@ section.contact.fight{padding-bottom:470px}
 .lava>b:nth-of-type(4){left:76%;animation-delay:-.8s;animation-duration:7s}
 .lava>b:nth-of-type(5){left:91%;animation-delay:-4s;animation-duration:5.8s}
 /* The secret in the magma: the eyes, then the fight. From back to front: lava, eyes or Kor, lava, snow and fire. */
-.fight .lava{height:440px}
+.fight .lava,.fight .lava::before{height:440px}
 #lava-eyes{position:absolute;bottom:88px;left:50%;width:80px;height:64px;margin-left:-40px;padding:0;border:0;background:none;cursor:pointer;transform:translateY(80px);transition:transform .5s steps(10)}
 #lava-eyes.up{transform:none;pointer-events:auto}
 #lava-eyes svg{display:block;width:100%;height:100%;shape-rendering:crispEdges}
-#lava-say{position:absolute;bottom:160px;transform:translateX(-50%);font:600 24px/1 var(--pixel);background:#fff;color:#17202e;border:4px solid #17202e;padding:6px 10px;white-space:nowrap;opacity:0}
-#lava-say.show{animation:pop 1.3s steps(12) forwards}
+#lava-eyes.angry svg{animation:angry .4s steps(8)}
+@keyframes angry{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+#lava-say{position:absolute;bottom:164px;transform:translateX(-50%);width:max-content;max-width:min(400px,calc(100% - 16px));font:600 22px/1.2 var(--pixel);font-variant-ligatures:none;text-align:center;text-wrap:balance;background:#fff;color:#17202e;border:4px solid #17202e;padding:8px 14px;visibility:hidden}
+#lava-say.show{visibility:visible}
 #magma-rear,#magma-front{position:absolute;left:0;bottom:0;height:440px;image-rendering:pixelated}
 #magma-rear{display:none}
 .fight #magma-rear{display:block}
@@ -344,7 +346,8 @@ dialog::backdrop{background:rgb(11 16 26/.8)}
   html{scroll-behavior:auto}
   .lava>i,.lava>b{animation:none}
   section.contact,#lava-eyes{transition:none}
-  #magma-words span,#lava-say.show{animation-timing-function:steps(1)}
+  #lava-eyes.angry svg{animation:none}
+  #magma-words span{animation-timing-function:steps(1)}
   .btn:hover,.btn:active{transform:none}
   .pop.show{animation:pop 1.3s steps(1) forwards}
   .s-wipe.go{animation:s-fade 1.5s forwards;clip-path:none}
