@@ -31,7 +31,7 @@ const strings = {
     bebiText: 'Etkinlik biletleri için uçtan uca bir web uygulaması: arama, bilet alma ve kategori analizli yönetim paneli. Hazırlanmış sorgular ve şifre özetleme ile güvenli.',
     cineAlt: 'CineGalaxy vizyondaki filmler sayfası', cineCourse: 'Veritabanı Yönetim Sistemleri dersi projesi',
     cineText: 'Bir sinemanın veri tarafı: film, salon, seans ve biletler normalize bir şemada. Transaction’lar aynı koltuğun iki kez satılmasını engelliyor.',
-    games: 'Oyunlar', pixelName: 'Yetenek avı', spaceName: 'Uzay savaşı', towerName: 'Kule savunması', memoryName: 'Hafıza kartları',
+    games: 'Oyunlar', spaceName: 'Uzay savaşı', towerName: 'Kule savunması', memoryName: 'Hafıza kartları',
     photoAlt: 'Bilal, beyaz gömlekle Seine kıyısında, arkada Eyfel Kulesi', about: 'Oyuncu profili',
     aboutText: 'İngilizce Bilgisayar Mühendisliği okuyorum, projelerimi nesne yönelimli programlama üzerine kuruyorum. Sıradaki hedefim Unity ile oyun yapmak.',
     school: 'Okul', schoolText: 'Atatürk Üniversitesi, Erzurum, 2022’den beri', languages: 'Diller', languagesText: 'Türkçe (ana dil), İngilizce (B2)',
@@ -612,8 +612,6 @@ viewer.addEventListener('keydown', (event) => {
 });
 
 /* ---------- Games ---------- */
-
-$('#pixel-open').addEventListener('click', () => $('#play').click());
 
 const snakeDialog = $('#snake');
 let snakee = null;
