@@ -2,8 +2,8 @@
 /* The score table shared by all visitors. Records live in Firestore (rules in firestore.rules) and are read and written over plain HTTP.
    A player is an anonymous Firebase account that is only made when somebody puts their first record on a table. */
 globalThis.Scores = (() => {
-  // From the Firebase console, under Project settings. Neither value is a secret: the rules guard the data. Without them the tables stay hidden.
-  const PROJECT = '', KEY = '';
+  // From the Firebase console, under Project settings. Neither value is a secret: the rules guard the data. Empty them to hide the tables.
+  const PROJECT = 'bilal-oyun-skor', KEY = 'AIzaSyBtz7mx_oZF__TMdaVRFnIqDD6QNPNGgcc';
   const DOCS = `projects/${PROJECT}/databases/(default)/documents`, API = 'https://firestore.googleapis.com/v1/';
   const TEXT = {
     en: {
