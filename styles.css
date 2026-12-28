@@ -7,12 +7,12 @@
 
 :root{
   --ink:#17202e; --line:#17202e; --paper:#fff; --text:#17202e; --gold:#ffd257;
-  --sky:#8fc6ea; --sky-text:#17202e; --soil:#7a4b2d; --soil-end:#5f3922; --stone:#535c6e; --stone-end:#3f4656; --deep:#54262c; --deep-end:#3a171b; --magma:#2c0f0d; --magma-end:#6b1a08; --course:#2b5c78; --tech:#25643f;
+  --sky:#8fc6ea; --sky-text:#17202e; --soil:#7a4b2d; --soil-end:#5f3922; --stone:#535c6e; --stone-end:#3f4656; --deep:#54262c; --deep-end:#3a171b; --cave:#2d2152; --cave-end:#1c1438; --magma:#2c0f0d; --magma-end:#6b1a08; --course:#2b5c78; --tech:#25643f;
   --pixel:Pixelify,"Courier New",monospace; --shadow:#17202e;
 }
 .night{
   --line:#0b101a; --paper:#26334d; --text:#eef3fb; --sky:#131c36; --sky-text:#eef3fb; --soil:#4d2f20; --soil-end:#3c2418; --stone:#363d4c; --stone-end:#292e3b;
-  --deep:#3b1a20; --deep-end:#290f13; --magma:#1f0a09; --magma-end:#571406; --course:#a9d3ee; --tech:#9be0b0; --shadow:#0b101a;
+  --deep:#3b1a20; --deep-end:#290f13; --cave:#1f1739; --cave-end:#130d27; --magma:#1f0a09; --magma-end:#571406; --course:#a9d3ee; --tech:#9be0b0; --shadow:#0b101a;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:72px;background:var(--ink)}
@@ -81,13 +81,14 @@ h1{font:700 clamp(72px,11vw,150px)/.9 var(--pixel);color:#fff;text-shadow:6px 6p
 .pad button.down{background:var(--gold)}
 
 section:not(.hero){padding-block:clamp(64px,8vw,96px)}
-/* Going down the page is going down into the earth: soil, stone, deep rock, magma. */
-.projects,.about,.bonus,.contact{position:relative;color:#fff;background:url(images/layers/soil.svg),linear-gradient(var(--soil),var(--soil-end))}
+/* Going down the page is going down into the earth: soil, stone, deep rock, crystal cave, magma. */
+.projects,.about,.bonus,.guests,.contact{position:relative;color:#fff;background:url(images/layers/soil.svg),linear-gradient(var(--soil),var(--soil-end))}
 .about{background:url(images/layers/stone.svg),linear-gradient(var(--stone),var(--stone-end));--above:var(--soil-end)}
 .bonus{background:url(images/layers/deep.svg),linear-gradient(var(--deep),var(--deep-end));--above:var(--stone-end)}
-.contact{background:url(images/layers/magma.svg),linear-gradient(var(--magma),var(--magma-end));--above:var(--deep-end)}
-.about::before,.bonus::before,.contact::before{content:"";position:absolute;inset:-1px 0 auto;height:72px;background:var(--above);-webkit-mask:url(images/layers/edge.svg) repeat-x;mask:url(images/layers/edge.svg) repeat-x}
-.about .wrap,.bonus .wrap,.contact .wrap{position:relative}
+.guests{background:url(images/layers/cave.svg),linear-gradient(var(--cave),var(--cave-end));--above:var(--deep-end)}
+.contact{background:url(images/layers/magma.svg),linear-gradient(var(--magma),var(--magma-end));--above:var(--cave-end)}
+.about::before,.bonus::before,.guests::before,.contact::before{content:"";position:absolute;inset:-1px 0 auto;height:72px;background:var(--above);-webkit-mask:url(images/layers/edge.svg) repeat-x;mask:url(images/layers/edge.svg) repeat-x}
+.about .wrap,.bonus .wrap,.guests .wrap,.contact .wrap{position:relative}
 .level{color:var(--text)}
 .about,.bonus,.contact{--course:#ffd257}
 section.contact{padding-bottom:300px;transition:padding-bottom .8s steps(24)}
@@ -336,6 +337,9 @@ dialog::backdrop{background:rgb(11 16 26/.8)}
   .photo{aspect-ratio:1;object-position:50% 70%}
   .magma-hud{gap:10px}
   #magma-name{font-size:17px;white-space:nowrap}
+}
+@media (max-width:430px){
+  .links a[href="#guestbook"]{display:none} /* no room for a fifth link */
 }
 @media (max-width:400px){
   .hero{min-height:max(770px,calc(100svh - 104px))}

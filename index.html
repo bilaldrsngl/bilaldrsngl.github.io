@@ -17,8 +17,9 @@
 <script>
 try { if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('night'); } catch (e) {}
 </script>
-<link rel="stylesheet" href="styles.css?v=19">
+<link rel="stylesheet" href="styles.css?v=20">
 <link rel="stylesheet" href="scores/scores.css?v=1">
+<link rel="stylesheet" href="guestbook/guestbook.css?v=1">
 </head>
 <body>
 <a class="skip" href="#projects" data-i18n="skip">Skip to projects</a>
@@ -30,6 +31,7 @@ try { if (localStorage.getItem('theme') === 'dark') document.documentElement.cla
       <a href="#projects" data-i18n="navProjects">Projects</a>
       <a href="#about" data-i18n="navAbout">About</a>
       <a href="#erasmus">Erasmus+</a>
+      <a href="#guestbook" data-i18n="navGuests">Guestbook</a>
       <a href="#contact" data-i18n="navContact">Contact</a>
     </div>
     <div class="tools">
@@ -165,6 +167,31 @@ try { if (localStorage.getItem('theme') === 'dark') document.documentElement.cla
   </div>
 </section>
 
+<section class="guests" id="guestbook">
+  <div class="wrap">
+    <div class="g-write">
+      <h2 data-i18n="guestsTitle">Leave a mark</h2>
+      <p data-i18n="guestsText">You came this far down. Write a short note on the cave wall. It shows here once I have read and approved it.</p>
+      <form id="guest-form" novalidate>
+        <label for="guest-name" data-i18n="guestsName">Name or nickname</label>
+        <input id="guest-name" maxlength="20" autocomplete="nickname" required aria-describedby="guest-name-error">
+        <p class="error" id="guest-name-error"></p>
+        <label for="guest-text" data-i18n="guestsNote">Your note</label>
+        <textarea id="guest-text" rows="3" maxlength="200" required aria-describedby="guest-text-error guest-left"></textarea>
+        <div class="g-under"><p class="error" id="guest-text-error"></p><p id="guest-left"></p></div>
+        <fieldset id="guest-stamps"><legend data-i18n="guestsStamp">Pick a stamp</legend></fieldset>
+        <button class="btn gold" type="submit" data-i18n="guestsSend">Leave the note</button>
+      </form>
+      <p class="status" id="guest-status" role="status" tabindex="-1"></p>
+    </div>
+    <div class="g-wall">
+      <ul id="guest-notes"></ul>
+      <p id="guest-message"></p>
+      <button type="button" class="btn" id="guest-more" hidden></button>
+    </div>
+  </div>
+</section>
+
 <section class="contact" id="contact">
   <div class="wrap split">
     <div>
@@ -239,7 +266,9 @@ try { if (localStorage.getItem('theme') === 'dark') document.documentElement.cla
 <dialog id="arcade"></dialog>
 
 <script src="projects.js?v=1"></script>
-<script src="script.js?v=22"></script>
+<script src="script.js?v=23"></script>
 <script src="magma.js?v=2"></script>
+<script src="guestbook/notes.js?v=1"></script>
+<script src="guestbook/guestbook.js?v=1"></script>
 </body>
 </html>

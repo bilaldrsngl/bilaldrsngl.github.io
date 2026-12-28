@@ -1,4 +1,5 @@
 rules_version = '2';
+// The one rules file of the database: the score tables and the guestbook.
 service cloud.firestore {
   match /databases/{database}/documents {
     // One record per player on each board. Everybody can read, players write only their own.
@@ -28,6 +29,29 @@ service cloud.firestore {
       allow create: if valid();
       // Records only go up. On the daily puzzle the first try stays; only the name can change.
       allow update: if valid() && (daily() ? request.resource.data.score == resource.data.score : request.resource.data.score >= resource.data.score);
+    }
+
+    // The guestbook. A visitor's note waits in guestbook-waiting until Bilal moves it to guestbook, where everybody can read it.
+    function bilal() {
+      return request.auth != null && request.auth.token.get('email', '') == 'bilaldrsngl@gmail.com' && request.auth.token.get('email_verified', false) == true;
+    }
+    function note() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['name', 'text', 'stamp', 'at']) && d.keys().hasAll(['name', 'text', 'stamp', 'at'])
+        && d.name is string && d.name.size() >= 2 && d.name.size() <= 20
+        && d.text is string && d.text.size() >= 3 && d.text.size() <= 200
+        && d.stamp is int && d.stamp >= 0 && d.stamp <= 7 && d.at is timestamp;
+    }
+    match /guestbook/{id} {
+      allow read: if true;
+      allow create: if bilal() && note();
+      allow delete: if bilal();
+    }
+    // One waiting note per visitor, which only that visitor and Bilal can read.
+    match /guestbook-waiting/{visitor} {
+      allow get: if bilal() || (request.auth != null && request.auth.uid == visitor);
+      allow list, delete: if bilal();
+      allow create: if request.auth != null && request.auth.uid == visitor && note() && request.resource.data.at == request.time;
     }
   }
 }
