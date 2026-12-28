@@ -15,7 +15,7 @@ function recall(key) {
 // The English text of the page lives in index.html; it is read from there once.
 const strings = {
   tr: {
-    skip: 'Projelere geç', navProjects: 'Projeler', navAbout: 'Hakkımda', navContact: 'İletişim',
+    skip: 'Projelere geç', navProjects: 'Projeler', navAbout: 'Hakkımda', navGuests: 'Defter', navContact: 'İletişim',
     gameLabel: 'Mini oyun. Ok tuşları yürütür, boşluk zıplatır. Yetenekleri toplamak için bloklara vur, böceklerin üstüne zıpla, sonra bayrağa ulaş.',
     intro: 'Atatürk Üniversitesi’nde Bilgisayar Mühendisliği öğrencisiyim. C#, C++ ve Unity ile oyun geliştirmeye ilerliyorum.',
     play: 'Oyna', seeProjects: 'Projelere bak', left: 'Sola yürü', right: 'Sağa yürü', jump: 'Zıpla',
@@ -38,6 +38,8 @@ const strings = {
     inventory: 'Envanter', viewCv: 'CV’yi aç', downloadCv: 'CV’yi indir',
     bonus: 'Bonus bölüm', erasmusTitle: 'Portekiz’de iki ay',
     erasmusText: 'Temmuz ve Ağustos 2025’te Arrouquelas’ta Avrupa Dayanışma Programı ile Erasmus+ gönüllüsüydüm. Topluluk etkinliklerinin planlanmasına katıldım, çevre atölyelerine destek verdim ve farklı ülkelerden insanlarla İngilizce çalıştım.',
+    guestsTitle: 'Bir iz bırak', guestsText: 'Buraya kadar indin. Mağaranın duvarına kısa bir not yaz. Okuyup onayladığımda burada görünür.',
+    guestsName: 'Ad ya da takma ad', guestsNote: 'Notun', guestsStamp: 'Bir damga seç', guestsSend: 'Notu bırak',
     certificate: 'Sertifikayı gör', contactTitle: 'Takıma katılır mısın?', contactText: 'Proje, staj ya da merak ettiğin bir şey için bana yaz.',
     email: 'E-posta', name: 'Ad', yourEmail: 'E-postan', message: 'Mesaj', send: 'Mesajı gönder',
     close: 'Kapat', prev: 'Önceki görsel', next: 'Sonraki görsel',
@@ -622,7 +624,7 @@ $('#snake-open').addEventListener('click', async () => {
   snakeDialog.showModal();
   try {
     if (!snakee) {
-      const { openSnakee } = await import('./snakee/ui.js?v=11');
+      const { openSnakee } = await import('./snakee/ui.js?v=12');
       snakee ??= openSnakee(snakeDialog, { lang: () => lang, soundOn: () => soundOn, toggleSound, beep, remember, recall });
     }
     if (snakeDialog.open) snakee.open();
@@ -640,7 +642,7 @@ document.querySelectorAll('[data-game]').forEach((button) => button.addEventList
   const name = button.querySelector('span').textContent;
   frame.title = name;
   arcade.setAttribute('aria-label', name);
-  frame.src = `arcade/index.html?v=4&lang=${lang}&sound=${soundOn ? 1 : 0}#${button.dataset.game}`;
+  frame.src = `arcade/index.html?v=5&lang=${lang}&sound=${soundOn ? 1 : 0}#${button.dataset.game}`;
   frame.addEventListener('load', () => frame.focus());
   arcade.replaceChildren(frame);
   arcade.showModal();
@@ -673,6 +675,16 @@ for (const name of Object.keys(checks)) {
     if (form.elements[name].getAttribute('aria-invalid') === 'true') check(name);
   });
 }
+// Sends an email to Bilal. Web3Forms knows the address from the key.
+async function sendMail(fields) {
+  const response = await fetch('https://api.web3forms.com/submit', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ access_key: '2c077938-46fb-4d74-8300-4ca789ab87ab', ...fields })
+  });
+  const result = await response.json();
+  if (!response.ok || !result.success) throw new Error(result.message);
+}
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   const status = $('#status');
@@ -683,20 +695,13 @@ form.addEventListener('submit', async (event) => {
   button.disabled = true;
   status.textContent = t('sending');
   try {
-    const response = await fetch('https://api.web3forms.com/submit', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({
-        access_key: '2c077938-46fb-4d74-8300-4ca789ab87ab',
-        subject: `Portfolio Contact Form: ${value('name')}`,
-        from_name: value('name'),
-        name: value('name'),
-        email: value('email'), // used as the reply-to address
-        message: value('message')
-      })
+    await sendMail({
+      subject: `Portfolio Contact Form: ${value('name')}`,
+      from_name: value('name'),
+      name: value('name'),
+      email: value('email'), // used as the reply-to address
+      message: value('message')
     });
-    const result = await response.json();
-    if (!response.ok || !result.success) throw new Error(result.message);
     form.reset();
     status.textContent = t('sent');
     beep([523, 659, 784]);

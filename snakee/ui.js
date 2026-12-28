@@ -1,7 +1,7 @@
 /* The window around SNAKEE: menu, score, sounds and controls. */
 import { createGame } from './game.js?v=9';
 import { SKINS } from './models.js?v=9';
-import '../scores/scores.js?v=2';
+import '../scores/scores.js?v=3';
 
 const TEXT = {
   en: {

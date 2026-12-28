@@ -175,5 +175,7 @@ globalThis.Scores = (() => {
     }
     refresh();
   }
-  return { on: PROJECT !== '' && KEY !== '', mount, title: (lang) => TEXT[lang].title };
+  // The guestbook keeps its notes in the same database and uses the same account.
+  const db = { api: API, docs: DOCS, key: KEY, call, post, signIn, id: () => me.id };
+  return { on: PROJECT !== '' && KEY !== '', db, mount, title: (lang) => TEXT[lang].title };
 })();

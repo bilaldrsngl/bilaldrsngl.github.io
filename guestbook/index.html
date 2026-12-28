@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ziyaretçi defteri: onay</title>
+<link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../styles.css?v=20">
+<link rel="stylesheet" href="guestbook.css?v=1">
+</head>
+<body>
+<!-- Only for Bilal: reads the waiting notes, publishes or deletes them. The database rules let nobody else do it. -->
+<main class="desk">
+  <div class="wrap">
+    <h1>Ziyaretçi defteri</h1>
+    <p id="state" role="status">Yükleniyor…</p>
+    <button type="button" class="btn gold" id="enter" hidden>Google ile gir</button>
+    <div id="lists" hidden>
+      <h2>Onay bekleyenler</h2>
+      <ul id="waiting"></ul>
+      <h2>Sitede görünenler</h2>
+      <ul id="published"></ul>
+    </div>
+    <button type="button" class="btn" id="leave" hidden>Çıkış yap</button>
+    <p><a href="../#guestbook">Siteye dön</a></p>
+  </div>
+</main>
+<script src="notes.js?v=1"></script>
+<script type="module" src="desk.js?v=1"></script>
+</body>
+</html>
