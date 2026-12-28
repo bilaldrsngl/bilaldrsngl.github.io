@@ -40,7 +40,8 @@ const strings = {
     erasmusText: 'Temmuz ve Ağustos 2025’te Arrouquelas’ta Avrupa Dayanışma Programı ile Erasmus+ gönüllüsüydüm. Topluluk etkinliklerinin planlanmasına katıldım, çevre atölyelerine destek verdim ve farklı ülkelerden insanlarla İngilizce çalıştım.',
     certificate: 'Sertifikayı gör', contactTitle: 'Takıma katılır mısın?', contactText: 'Proje, staj ya da merak ettiğin bir şey için bana yaz.',
     email: 'E-posta', name: 'Ad', yourEmail: 'E-postan', message: 'Mesaj', send: 'Mesajı gönder',
-    close: 'Kapat', prev: 'Önceki görsel', next: 'Sonraki görsel'
+    close: 'Kapat', prev: 'Önceki görsel', next: 'Sonraki görsel',
+    lavaEyes: 'Lavın içinden biri seni izliyor'
   },
   en: {}
 };
@@ -155,6 +156,7 @@ const game = (() => {
     stand: [...body, '..NN..NN.', '..NN..NN.', '..KKK.KKK'],
     step: [...body, '..NNNNN..', '.NN..NN..', '.KK...KK.'],
     air: [...body, '.NN...NN.', '.NN..NN..', '.KK..KK..'],
+    crown: ['Y.Y.Y', 'YYYYY', 'YOYOY'],
     bug1: ['..KK..KK..', '...RRRR...', '.RRDRRDRR.', 'RRRRRRRRRR', 'KRRRRRRRRK', 'K.K.KK.K.K'],
     bug2: ['.KK....KK.', '...RRRR...', '.RRDRRDRR.', 'RRRRRRRRRR', 'KRRRRRRRRK', '.K.K..K.K.'],
     block: ['KKKKKKKKKKKK', 'KOOOOOOOOOOK', 'KOOOWWWWOOOK', 'KOOWWOOWWOOK', 'KOOOOOOWWOOK', 'KOOOOOWWOOOK', 'KOOOOWWOOOOK', 'KOOOOOOOOOOK', 'KOOOOWWOOOOK', 'KOOOOOOOOOOK', 'KOOOOOOOOOOK', 'KKKKKKKKKKKK'],
@@ -175,6 +177,7 @@ const game = (() => {
   // One screen pixel of the scene is `scale` CSS pixels.
   let scale, W, H, ground, world, layers;
   let player, blocks, bugs, sparks, collected, squashed, won, playing = false, camera = 0, tick = 0, notice = '';
+  let crowned = recall('magma-crown') === '1'; // the prize hidden in the magma, see magma.js
   const keys = { left: false, right: false, jump: false };
 
   // Small repeatable random generator, so the mountains look the same on each visit.
@@ -435,6 +438,7 @@ const game = (() => {
     if (!(player.hurt && tick >> 2 & 1)) {
       const pose = !player.grounded ? 'air' : player.vx && tick >> 3 & 1 ? 'step' : 'stand';
       put(images[pose], player.x - 1, player.y, player.face < 0);
+      if (crowned) put(images.crown, player.x + 1, player.y - 3);
     }
     for (const s of sparks) {
       ctx.fillStyle = s.color;
@@ -504,7 +508,7 @@ const game = (() => {
   new ResizeObserver(resize).observe(hero);
   resize();
 
-  return { repaint() { paintLayers(); draw(); }, showHud };
+  return { repaint() { paintLayers(); draw(); }, showHud, crown() { crowned = true; draw(); } };
 })();
 
 /* ---------- Header buttons ---------- */

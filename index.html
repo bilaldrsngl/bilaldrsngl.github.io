@@ -17,7 +17,7 @@
 <script>
 try { if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('night'); } catch (e) {}
 </script>
-<link rel="stylesheet" href="styles.css?v=17">
+<link rel="stylesheet" href="styles.css?v=18">
 </head>
 <body>
 <a class="skip" href="#projects" data-i18n="skip">Skip to projects</a>
@@ -191,7 +191,30 @@ try { if (localStorage.getItem('theme') === 'dark') document.documentElement.cla
       <p class="status" id="status" role="status"></p>
     </form>
   </div>
-  <div class="lava" aria-hidden="true"><i></i><i></i><b></b><b></b><b></b><b></b><b></b></div>
+  <div class="lava">
+    <i></i>
+    <button type="button" id="lava-eyes" data-i18n-label="lavaEyes" aria-label="Something in the lava is watching you"><svg viewBox="0 0 20 16" aria-hidden="true"><path fill="#17202e" d="M5 0h10v1h2v1h2v2h1v12H0V4h1V2h2V1h2z"/><path fill="#5b5468" d="M5 1h10v1h2v1h1v2h1v11H1V5h1V3h1V2h2z"/><path fill="#a39bb5" d="M5 2h5v1H5zM3 3h3v1H3z"/><path fill="#ff7a18" d="M11 1h1v2h-1zM12 3h1v1h-1z"/><path fill="#17202e" d="M3 5h6v6H3zM11 5h6v6h-6z"/><path fill="#ffe58a" d="M4 6h4v4H4zM12 6h4v4h-4z"/><g fill="#17202e"><path class="pupil" d="M5 7h2v2H5z"/><path class="pupil" d="M13 7h2v2h-2z"/></g></svg></button>
+    <canvas id="magma-rear" aria-hidden="true"></canvas>
+    <i></i><b></b><b></b><b></b><b></b><b></b>
+    <span id="lava-say" role="status"></span>
+    <!-- The hidden boss fight, see magma.js. -->
+    <div id="magma" hidden>
+      <canvas id="magma-front" tabindex="0" role="application"></canvas>
+      <div id="magma-words" aria-hidden="true"></div>
+      <div class="magma-hud">
+        <div><b id="magma-name"></b><span class="magma-bar"><i id="magma-health"></i></span></div>
+        <div id="magma-lives" role="img"><svg viewBox="0 0 9 8" aria-hidden="true"><path d="M1 0h2v1h1v1h1V1h1V0h2v1h1v3H8v1H7v1H6v1H5v1H4V7H3V6H2V5H1V4H0V1h1z"/></svg><svg viewBox="0 0 9 8" aria-hidden="true"><path d="M1 0h2v1h1v1h1V1h1V0h2v1h1v3H8v1H7v1H6v1H5v1H4V7H3V6H2V5H1V4H0V1h1z"/></svg><svg viewBox="0 0 9 8" aria-hidden="true"><path d="M1 0h2v1h1v1h1V1h1V0h2v1h1v3H8v1H7v1H6v1H5v1H4V7H3V6H2V5H1V4H0V1h1z"/></svg></div>
+        <button type="button" class="square" id="magma-close"><svg viewBox="0 0 7 7" aria-hidden="true"><path d="M0 0h2v1h1v1h1V1h1V0h2v2H6v1H5v1h1v1h1v2H5V6H4V5H3v1H2v1H0V5h1V4h1V3H1V2H0z"/></svg></button>
+      </div>
+      <p id="magma-tip" role="status"></p>
+      <div id="magma-panel" role="group" aria-labelledby="magma-title" hidden>
+        <h3 id="magma-title" tabindex="-1"></h3>
+        <p id="magma-time"></p>
+        <p id="magma-text"></p>
+        <div class="row"><button type="button" class="btn gold" id="magma-see"></button><button type="button" class="btn" id="magma-write"></button><button type="button" class="btn" id="magma-again"></button><button type="button" class="btn" id="magma-leave"></button></div>
+      </div>
+    </div>
+  </div>
 </section>
 </main>
 
@@ -216,6 +239,7 @@ try { if (localStorage.getItem('theme') === 'dark') document.documentElement.cla
 <dialog id="arcade"></dialog>
 
 <script src="projects.js?v=1"></script>
-<script src="script.js?v=18"></script>
+<script src="script.js?v=19"></script>
+<script src="magma.js?v=1"></script>
 </body>
 </html>
