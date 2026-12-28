@@ -281,7 +281,7 @@ App.games.tower = (() => {
   }
   function lost() {
     if (endless) { saved.far[level] = Math.max(saved.far[level] || 0, wave); App.save('tower', saved); }
-    App.end(`<h1>${L('The castle fell', 'Kale düştü')}</h1><p class="score">${L(`Wave ${wave}`, `${wave}. dalga`)}</p><p>${endless ? L(`Best on this map: wave ${saved.far[level]}.`, `Bu haritadaki rekorun ${saved.far[level]}. dalga.`) : L('Put an ice tower at a bend of the road, so the others get more shots. Cannons cannot hit flyers.', 'Buz kulesini yolun kıvrımına koyarsan diğer kuleler daha çok vurur. Top uçanları vuramaz.')}</p><div class="row"><button class="btn gold" data-do="play">${L('Try again', 'Tekrar dene')}</button>${MENU}</div>`);
+    App.end(`<h1>${L('The castle fell', 'Kale düştü')}</h1><p class="score">${L(`Wave ${wave}`, `${wave}. dalga`)}</p><p>${endless ? L(`Best on this map: wave ${saved.far[level]}.`, `Bu haritadaki rekorun ${saved.far[level]}. dalga.`) : L('Put an ice tower at a bend of the road, so the others get more shots. Cannons cannot hit flyers.', 'Buz kulesini yolun kıvrımına koyarsan diğer kuleler daha çok vurur. Top uçanları vuramaz.')}</p><div class="row"><button class="btn gold" data-do="play">${L('Try again', 'Tekrar dene')}</button>${MENU}</div>`, '', endless && `tower-${level}`);
   }
 
   /* ---------- Bars ---------- */
@@ -358,12 +358,13 @@ App.games.tower = (() => {
   function menu() {
     App.panel(`<h1>${App.cur.title}</h1><p class="lead">${L('Stop the beetles before they reach the castle.', 'Böcekler kaleye varmadan onları durdur.')}</p>
       <div class="picks">${MAPS.map((m, i) => `<button class="pick" data-do="map" data-k="${i}" aria-pressed="${i === level}" ${isOpen(i) ? '' : 'disabled'}><canvas data-map="${i}"></canvas><b>${m.name}</b>${isOpen(i) ? stars(saved.stars[i] || 0) : L('Win the map before', 'Önceki haritayı kazan')}${saved.far[i] ? `${L('Endless', 'Sonsuz')} ${saved.far[i]}` : ''}</button>`).join('')}</div>
-      <button class="btn gold" data-do="play">${L('Play', 'Oyna')}</button>
+      <div class="row"><button class="btn gold" data-do="play">${L('Play', 'Oyna')}</button>${SCORES}</div>
       <p>${L(`Choose a tower below, ${touch ? 'tap' : 'click'} on the grass and start the wave. Select a built tower to upgrade it; after level three it takes one of two final forms.`, `Aşağıdan kule seç, çimene ${touch ? 'dokun' : 'tıkla'}, dalgayı başlat. Kurduğun kuleyi seçip yükselt, üçüncü seviyeden sonra iki son halden birini alır.`)}</p>`, 'side');
     document.querySelectorAll('[data-map]').forEach((c) => { const m = thumb(MAPS[c.dataset.map]); c.width = 60; c.height = 36; c.style.width = '90px'; c.getContext('2d').drawImage(m, 0, 0); });
   }
   return {
     title: L('Tower defense', 'Kule savunması'), reset, update, draw, menu, art: { IMG, castle, tree: PLANTS.tree, cactus: PLANTS.cactus },
+    boards: () => MAPS.map((m, i) => ({ id: `tower-${i}`, label: m.name, show: (n) => L(`Wave ${n}`, `${n}. dalga`), best: saved.far[i], note: L('The wave reached in the endless mode, which opens when you save the castle.', 'Sonsuz modda ulaşılan dalga. Kaleyi kurtarınca sonsuz mod açılır.') })), board: () => `tower-${level}`,
     act(d, data) {
       if (d === 'map') { level = +data.k; saved.map = level; App.save('tower', saved); if (data.go) App.play(); else { reset(true); menu(); } }
       if (d === 'endless') { endless = true; active = false; gold += 100; App.go(); hud(); bar(); App.banner(L('Endless', 'Sonsuz mod'), L('How far can you go?', 'Bakalım nereye kadar')); }

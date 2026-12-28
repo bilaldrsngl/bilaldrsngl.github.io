@@ -90,6 +90,8 @@ const STAR = '<svg viewBox="0 0 11 11"><path d="M5 0h1v2h1v2h4v1h-1v1H9v1H8v2h1v
 
 const stars = (n) => `<div class="stars">${[1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}">${STAR}</i>`).join('')}</div>`;
 const swap = (rows, from, to) => rows.map((r) => [...r].map((ch) => { const i = from.indexOf(ch); return i < 0 ? ch : to[i]; }).join(''));
+// Opens the shared score table of a game; missing while no database is set.
+const SCORES = Scores.on ? `<button class="btn" data-do="scores">${Scores.title(LANG)}</button>` : '';
 const MENU = `<button class="btn" data-do="menu">${L('Menu', 'Menü')}</button>`;
 
 const App = {
@@ -153,7 +155,18 @@ const App = {
   },
   // Back into a running game after a panel with a choice.
   go() { this.state = 'play'; this.keys = {}; this.panel(''); $('#cv').focus({ preventScroll: true }); },
-  end(html, look) { this.state = 'over'; this.keys = {}; this.panel(html, look); },
+  // With the name of a board the panel also shows its best five, above the buttons.
+  end(html, look, board) {
+    this.state = 'over'; this.keys = {}; this.panel(html, look);
+    if (!board || !Scores.on) return;
+    const box = document.createElement('div');
+    [...document.querySelectorAll('#panel>.row')].pop().before(box);
+    Scores.mount(box, { lang: LANG, boards: this.cur.boards().filter((b) => b.id === board), rows: 5 });
+  },
+  scores() {
+    this.panel(`<h1>${Scores.title(LANG)}</h1><div></div><div class="row">${MENU}</div>`, 'side');
+    Scores.mount($('#panel>div'), { lang: LANG, boards: this.cur.boards(), at: this.cur.board?.() });
+  },
   pause(on) {
     if (on && this.state === 'play') {
       this.state = 'pause'; this.keys = {};
@@ -210,7 +223,7 @@ const App = {
       const b = e.target.closest('[data-do]');
       if (!b) return;
       const d = b.dataset.do;
-      if (d === 'play') this.play(b.dataset); else if (d === 'resume') this.pause(false); else if (d === 'menu') this.menu();
+      if (d === 'play') this.play(b.dataset); else if (d === 'resume') this.pause(false); else if (d === 'menu') this.menu(); else if (d === 'scores') this.scores();
       else this.cur.act(d, b.dataset);
     });
     $('#pause').onclick = () => this.pause(this.state === 'play');

@@ -1,6 +1,7 @@
 /* The window around SNAKEE: menu, score, sounds and controls. */
 import { createGame } from './game.js?v=9';
 import { SKINS } from './models.js?v=9';
+import '../scores/scores.js?v=1';
 
 const TEXT = {
   en: {
@@ -186,6 +187,7 @@ export function openSnakee(dialog, site) {
     dialog.classList.add('idle');
     show(`<h2 id="snake-title">SNAKEE</h2><div class="s-modes">${['islands', 'endless'].map((mode) => `<div><button type="button" class="btn ${mode === 'islands' ? 'gold' : 'blue'}" data-do="${mode}">${text(mode)}</button>
       <p>${text(`${mode}How`)}</p>${records[mode] ? `<p class="s-record">${text('best')} ${records[mode]}</p>` : ''}</div>`).join('')}</div>${skins()}
+      ${Scores.on ? `<button type="button" class="btn" data-do="scores">${Scores.title(site.lang())}</button>` : ''}
       <p class="s-how">${text(touch.matches ? 'howTouch' : 'howKeys')} ${text('howBugs')}</p>`);
   }
   function showPause() {
@@ -198,7 +200,19 @@ export function openSnakee(dialog, site) {
       <dl><div><dt>${text('apples')}</dt><dd>${state.total}</dd></div><div><dt>${text('bugs')}</dt><dd>${state.squashed}</dd></div>
       <div><dt>${text(state.endless ? 'filled' : 'combo')}</dt><dd>${state.endless ? `${state.filled}%` : `x${state.best}`}</dd></div><div><dt>${text('best')}</dt><dd>${records[modeOf(state)]}</dd></div></dl>
       ${isRecord && state.reason === 'full' ? `<p class="s-tag">${text('full')}</p>` : ''}${opened ? `<p class="s-tag">${text('opened')}</p>` : ''}
+      ${Scores.on ? '<div class="s-scores"></div>' : ''}
       <div class="row"><button type="button" class="btn gold" data-do="again">${text('again')}</button><button type="button" class="btn" data-do="menu">${text('menu')}</button></div>`);
+    table(modeOf(state), 5);
+  }
+  // The table shared by all visitors, one for each mode.
+  function table(mode, rows) {
+    if (!Scores.on) return;
+    const boards = Object.keys(records).map((m) => ({ id: `snakee-${m}`, label: text(m), show: String, best: records[m] }));
+    Scores.mount($('.s-scores'), { lang: site.lang(), boards: mode ? boards.filter((b) => b.id === `snakee-${mode}`) : boards, rows });
+  }
+  function showScores() {
+    show(`<h2>${Scores.title(site.lang())}</h2><div class="s-scores"></div><div class="row"><button type="button" class="btn" data-do="menu">${text('menu')}</button></div>`);
+    table();
   }
   function hide() {
     panel.hidden = true;
@@ -218,6 +232,7 @@ export function openSnakee(dialog, site) {
     resume() { hide(); game.resume(); },
     pause() { if (game.state.mode === 'play') game.pause(); else if (game.state.mode === 'pause') actions.resume(); },
     menu: showMenu,
+    scores: showScores,
     sound() { site.toggleSound(); soundIcon(); },
     close() { dialog.close(); }
   };
